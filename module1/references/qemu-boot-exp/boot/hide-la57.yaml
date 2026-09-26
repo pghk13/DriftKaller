@@ -1,0 +1,20 @@
+id: hide-la57
+failure_type: QEMU_BOOT
+priority: 13
+when:
+  logs_any:
+    - "terminating on signal"
+    - "Unknown kernel command line parameters \"no5lvl\""
+  config:
+    - builtin: KASAN
+    - builtin: X86_5LEVEL
+  qemu:
+    - target: linux/amd64
+then:
+  vm.cpu_flags: -la57
+  also_consider: no5lvl-kasan
+do_not:
+  - Do not rebuild to clear CONFIG_X86_5LEVEL.
+  - Do not rely on the no5lvl cmdline token on kernels that print it as unknown (5.15).
+validate:
+  - "Linux version"

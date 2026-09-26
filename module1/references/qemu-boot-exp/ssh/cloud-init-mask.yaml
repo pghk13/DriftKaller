@@ -1,0 +1,20 @@
+id: cloud-init-mask
+failure_type: QEMU_SSH
+priority: 44
+when:
+  logs_any:
+    - cloud-init
+    - wait_ssh
+  qemu:
+    - image_contains: cloud-init
+then:
+  cmdline.ensure:
+    - cloud-init=disabled
+    - systemd.mask=cloud-init-local.service
+    - systemd.mask=cloud-init.service
+    - systemd.mask=cloud-config.service
+    - systemd.mask=cloud-final.service
+do_not:
+  - Do not apply this skill unless the disk image actually runs cloud-init.
+validate:
+  - SSH ready

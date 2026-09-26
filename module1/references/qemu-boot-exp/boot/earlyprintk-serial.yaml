@@ -1,0 +1,22 @@
+id: earlyprintk-serial
+failure_type: QEMU_BOOT
+priority: 9
+when:
+  logs_any:
+    - "terminating on signal"
+  qemu:
+    - target: linux/amd64
+    - still_no: "Linux version"
+    - cmdline_lacks: earlyprintk=
+  config:
+    - builtin: SERIAL_8250_CONSOLE
+    - builtin: EARLY_PRINTK
+then:
+  cmdline.set:
+    console: ttyS0,115200
+  cmdline.ensure:
+    - earlyprintk=serial,ttyS0,115200
+do_not:
+  - Do not treat an empty serial console as proof the kernel never started; enable earlyprintk first.
+validate:
+  - "Linux version"

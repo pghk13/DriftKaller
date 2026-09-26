@@ -1,0 +1,26 @@
+id: arm64-boot-console-initrd
+failure_type: QEMU_BOOT
+priority: 12
+when:
+  qemu:
+    - target: linux/arm64
+  logs_any:
+    - "Failed to create /dev/root"
+    - "Warning: unable to open an initial console"
+    - "VFS: Cannot open root device"
+then:
+  initrd: tiny-boot-dev.cpio
+  vm.qemu: qemu-system-aarch64
+  vm.machine: virt,virtualization=on,gic-version=max
+  cmdline.ensure:
+    - console=ttyAMA0
+    - root=/dev/vda
+    - rw
+    - rootwait
+    - rootdelay=5
+    - rootfstype=ext4
+do_not:
+  - Do not boot linux/arm64 with an amd64 disk image.
+  - Do not omit an initrd that provides /dev/console.
+validate:
+  - "VFS: Mounted root"

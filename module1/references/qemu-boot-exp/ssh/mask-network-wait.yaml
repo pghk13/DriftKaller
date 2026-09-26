@@ -1,0 +1,29 @@
+id: mask-network-wait
+failure_type: QEMU_SSH
+priority: 41
+when:
+  logs_any:
+    - wait_ssh
+    - systemd-networkd-wait-online
+    - NetworkManager-wait-online
+    - ifupdown
+  logs_also:
+    - "VFS: Mounted root"
+then:
+  cmdline.ensure:
+    - systemd.mask=systemd-networkd-wait-online.service
+    - systemd.mask=NetworkManager-wait-online.service
+  if_config:
+    builtin: IP_PNP
+    then_also:
+      - ip=dhcp
+      - systemd.mask=networking.service
+      - systemd.mask=ifupdown-pre.service
+  if_config_not:
+    builtin: IP_PNP
+    then_do_not:
+      - systemd.mask=networking.service
+do_not:
+  - Do not mask networking.service when CONFIG_IP_PNP is not built-in; the kernel will ignore ip=dhcp.
+validate:
+  - SSH ready

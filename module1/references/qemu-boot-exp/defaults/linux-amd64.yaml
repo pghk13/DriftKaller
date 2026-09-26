@@ -1,0 +1,23 @@
+id: default-linux-amd64
+target: linux/amd64
+vm:
+  qemu: qemu-system-x86_64
+  cpu: 2
+  mem: 2048
+  kvm: host_if_available
+  block_device: ide
+  net_device: e1000,netdev=net0
+initrd: tiny-boot-dev.cpio
+cmdline:
+  - console=ttyS0
+  - root=/dev/sda
+image:
+  file: ../dataset/images/linux-amd64.img
+  sshkey: ../dataset/images/linux-amd64.img.key
+  kind: unpartitioned-ext
+extra_devices:
+  - virtio-rng-pci
+qemu_flags:
+  - -display none
+  - -serial stdio
+  - -no-reboot

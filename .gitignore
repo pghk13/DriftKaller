@@ -1,0 +1,30 @@
+# Downstream trees and the upstream bare repo. Created on this machine by
+# prepare_dataset.sh. No trailing slash: a trailing slash ignores only
+# directories, and these names are symlinks on the machine that first
+# prepared them. A committed symlink would point at a path the next machine
+# does not have.
+dataset/ubuntu
+dataset/debian
+dataset/fedora
+dataset/suse
+dataset/linux
+
+# Per-bug PoC assets and guest rootfs images.
+dataset/assets/
+dataset/images/
+
+# Module 1 boot artifacts.
+module1/runs/
+
+# Module 2 repair run artifacts (logs, overlays, repro bins).
+module2/runs/
+
+# Local syzkaller checkout used for syz-prog2c. Installed by the README clone.
+syzkaller/
+
+# Go toolchain unpacked by the README. Not the system Go.
+.local/
+
+# Python bytecode.
+__pycache__/
+*.py[cod]

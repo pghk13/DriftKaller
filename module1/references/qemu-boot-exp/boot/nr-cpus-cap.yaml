@@ -1,0 +1,18 @@
+id: nr-cpus-cap
+failure_type: QEMU_BOOT
+priority: 25
+when:
+  config:
+    - or:
+        - builtin: MAXSMP
+        - nr_cpus_gt: 8
+  qemu:
+    - vm.cpu: 2
+    - cmdline_lacks: nr_cpus=
+then:
+  cmdline.ensure:
+    - nr_cpus=2
+do_not:
+  - Do not set QEMU smp to the full CONFIG_NR_CPUS value.
+validate:
+  - "VFS: Mounted root"

@@ -1,0 +1,13 @@
+id: set-builtin
+kind: compile
+when:
+  qemu_skill_then: rebuild.set_builtin
+then:
+  keep_config: true
+  rebuild.set_builtin: from_qemu_skill
+do_not:
+  - Do not regenerate the distro-default .config.
+  - Do not enable symbols that the calling QEMU skill did not list.
+validate:
+  - listed CONFIG symbols are =y
+  - arch boot image exists

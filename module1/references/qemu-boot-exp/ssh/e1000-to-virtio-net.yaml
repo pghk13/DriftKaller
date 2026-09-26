@@ -1,0 +1,19 @@
+id: e1000-to-virtio-net
+failure_type: QEMU_SSH
+priority: 42
+when:
+  logs_any:
+    - wait_ssh
+  config:
+    - not_builtin: E1000
+    - builtin: VIRTIO_NET
+    - builtin: VIRTIO_PCI
+  qemu:
+    - nic_is: [e1000, "e1000,netdev=net0", null, ""]
+then:
+  vm.net_device: virtio-net-pci,netdev=net0
+do_not:
+  - Do not rebuild E1000=y when VIRTIO_NET is already built-in; switch the QEMU NIC instead.
+  - Do not switch to virtio-net unless VIRTIO_NET is built-in.
+validate:
+  - SSH ready

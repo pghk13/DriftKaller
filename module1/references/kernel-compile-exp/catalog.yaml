@@ -1,0 +1,6 @@
+defaults:
+  - id: default-compile
+    file: default.yaml
+skills:
+  - id: set-builtin
+    file: set-builtin.yaml

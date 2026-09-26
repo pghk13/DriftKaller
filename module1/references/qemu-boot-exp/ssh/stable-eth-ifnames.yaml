@@ -1,0 +1,23 @@
+id: stable-eth-ifnames
+failure_type: QEMU_SSH
+priority: 31
+when:
+  logs_any:
+    - "renamed from eth0"
+    - "Raise network interfaces"
+  logs_also:
+    - "VFS: Mounted root"
+  config:
+    - not_builtin: IP_PNP
+  qemu:
+    - target: linux/amd64
+    - nic_is: ["e1000,netdev=net0"]
+    - cmdline_lacks: net.ifnames=0
+then:
+  cmdline.ensure:
+    - net.ifnames=0
+    - biosdevname=0
+do_not:
+  - Do not add ip=dhcp when CONFIG_IP_PNP is not built-in.
+validate:
+  - SSH ready

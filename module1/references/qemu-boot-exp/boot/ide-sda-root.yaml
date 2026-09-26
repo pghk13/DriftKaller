@@ -1,0 +1,26 @@
+id: ide-sda-root
+failure_type: QEMU_BOOT
+priority: 21
+when:
+  logs_any:
+    - "Waiting for root device /dev/vda"
+    - "VFS: Cannot open root device"
+    - "Unable to mount root fs"
+  config:
+    - not_builtin: VIRTIO_BLK
+    - any_builtin: [ATA, ATA_PIIX, BLK_DEV_SD, SCSI]
+  qemu:
+    - root_is: ["/dev/vda", vda]
+      or_block_device: [virtio-blk-pci, virtio-blk-device]
+then:
+  vm.block_device: ide
+  cmdline.set:
+    root: /dev/sda
+  cmdline.ensure:
+    - rootwait
+    - rootfstype=ext4
+    - rootdelay=5
+do_not:
+  - Do not switch back to IDE when virtio-blk is already built-in; try virtio-blk-root-vda first.
+validate:
+  - "VFS: Mounted root"

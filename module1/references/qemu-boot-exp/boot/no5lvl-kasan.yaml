@@ -1,0 +1,18 @@
+id: no5lvl-kasan
+failure_type: QEMU_BOOT
+priority: 11
+when:
+  logs_any:
+    - kasan_populate_shadow
+    - "Failed to allocate page"
+  config:
+    - builtin: KASAN
+    - builtin: X86_5LEVEL
+then:
+  cmdline.ensure:
+    - no5lvl
+  also_consider: kasan-shadow-memory
+do_not:
+  - Do not rebuild to clear CONFIG_X86_5LEVEL; the cmdline token is enough.
+validate:
+  - no kasan_populate_shadow panic

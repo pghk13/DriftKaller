@@ -1,0 +1,2194 @@
+{
+  "bug_id": {
+    "0154da2d403396b2bd59": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.14.0-0.rc4.ece144f151ac.42"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.13.12"
+      },
+      "linux": {
+        "fix_commit": "e53fc232a65f7488ab75d03a5b95f06aaada7262"
+      }
+    },
+    "03d7b43290037d1f87ca": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-5.19.0-0.rc7.ca85855bdcae.54"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.24.18--sle15-sp4-updates"
+      },
+      "linux": {
+        "fix_commit": "e64ab2dbd882933b65cd82ff6235d705ad65dbb6"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-48.54"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.127-2"
+      }
+    },
+    "0434ac83f907a1dbdd1e": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.6.0-0.rc5.1c8b86a3799f.42"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "5c15c60e7be615f05a45cd905093a54b11f461bc"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-92.102"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.197-1"
+      }
+    },
+    "05b9b39d8bdfe1a0861f": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.11.11-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "5784d9fcfd43bd853654bb80c87ef293b9e8e80a"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-126.136"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "0c2508114d912a54ee79": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.11.11-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "c6b72f5d82b1017bad80f9ebf502832fc321d796"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-126.136"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "0c99c3f90699936c1e77": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.15.0-0.rc1.a24588245776.17"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.14.11"
+      },
+      "linux": {
+        "fix_commit": "94824ac9a8aaf2fb3c54b4bdde842db80ffa555d"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-144.155"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.234-1"
+      }
+    },
+    "106f9b687cd64ee70cd1": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc6.faf68e3523c2.50"
+      },
+      "linux": {
+        "fix_commit": "5daadc86f27ea4d691e2131c04310d0418c6cd12"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-60.66"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.149-2"
+      }
+    },
+    "12cb4425b22169b52036": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.5.0-0.rc0.a901a3568fd2.8"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "a6ec83786ab9f13f25fb18166dee908845713a95"
+      }
+    },
+    "16bcb127fb73baeecb14": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-5.16.20-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.22--SLE-15-SP4-Full-GM"
+      },
+      "linux": {
+        "fix_commit": "f80cfe2f26581f188429c12bd937eb905ad3ac7b"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-23.23"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.103-1"
+      }
+    },
+    "193f9cee8638750b23cf": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc0.4c86114194e6.5"
+      },
+      "linux": {
+        "fix_commit": "958f32ce832ba781ac20e11bb2d12a9352ea28fc"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-58.64"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.149-2"
+      }
+    },
+    "1966db24521e5f6e23f7": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.4.0-0.rc1.ba0ad6ed89fd.17"
+      },
+      "linux": {
+        "fix_commit": "2220eaf90992c11d888fe771055d4de330385f01"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-80.89"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.179-5"
+      }
+    },
+    "1fa91bcd05206ff8cbb5": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-5.20.0-0.rc0.3bc1bc0b59d0.9"
+      },
+      "linux": {
+        "fix_commit": "2a0133723f9ebeb751cfce19f74ec07e108bef1f"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-56.62"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.140-1"
+      }
+    },
+    "20282c1b2184a857ac4c": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.16.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.16.12"
+      },
+      "linux": {
+        "fix_commit": "44acc46d182ff36d40cea69db3875440fab72ba5"
+      }
+    },
+    "2313dda4dc4885c93578": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.13.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.13.12"
+      },
+      "linux": {
+        "fix_commit": "34bb50c42335b9316cbdb9506c2c4126a66a52ee"
+      }
+    },
+    "24c0361074799d02c452": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.10.14-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "a6e9c391d45b5865b61e569146304cff72821a5d"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-124.134"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.223-1"
+      }
+    },
+    "253cd2d2491df77c93ac": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.9.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "6ef09cdc5ba0f93826c09d810c141a8d103a80fc"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-124.134"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.221-1"
+      }
+    },
+    "2617fc732430968b45d2": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.0-0.rc3.30"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.17.13"
+      },
+      "linux": {
+        "fix_commit": "4e9077638301816a7d73fa1e1b4c1db4a7e3b59c"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.244-1"
+      }
+    },
+    "2751da923b5eb8307b0b": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.6.0-0.rc2.d90b0276af8f.24"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "493c71926c20309226b6d73f6b661a9813de5f0b"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-95.105"
+      }
+    },
+    "29c47e9e51895928698c": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.6.15-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "bdcb8aa434c6d36b5c215d02a9ef07551be25a37"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-119.129"
+      }
+    },
+    "2cb5a6c573e98db598cc": {
+      "linux": {
+        "fix_commit": "1a80dbcb2dbaf6e4c216e62e30fa7d3daa8001ce"
+      }
+    },
+    "2fc81b50a4f8263a159b": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.0-0.rc4.e811c33b1f13.42"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.17.13"
+      },
+      "linux": {
+        "fix_commit": "23d22f2f71768034d6ef86168213843fc49bf550"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.244-1"
+      }
+    },
+    "30754ca335e6fb7e3092": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.17.0-0.rc4.36"
+      },
+      "linux": {
+        "fix_commit": "26e84445f02ce6b2fe5f3e0e28ff7add77f35e08"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-60.66"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.237-1"
+      }
+    },
+    "33d7ad66d65044b93f16": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.2.0-0.rc4.f883675bf652.36"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.24.41--sle15-sp4-updates"
+      },
+      "linux": {
+        "fix_commit": "d18dcfe9860e842f394e37ba01ca9440ab2178f4"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-67.74"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "33f23b49ac24f986c9e8": {
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "9845664b9ee47ce7ee7ea93caf47d39a9d4552c4"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-108.118"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.209-2"
+      }
+    },
+    "356aed408415a56543cd": {
+      "fedora": {
+        "arch": "arm64",
+        "target_tag": "kernel-6.17.13-0"
+      },
+      "suse": {
+        "arch": "arm64",
+        "target_tag": "v6.17.13"
+      },
+      "linux": {
+        "fix_commit": "738d5a51864ed8d7a68600b8c0c63fe6fe5c4f20"
+      },
+      "debian": {
+        "arch": "arm64",
+        "target_tag": "debian/5.10.244-1"
+      }
+    },
+    "3694e283cf5c40df6d14": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.9.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "20faaf30e55522bba2b56d9c46689233205d7717"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-119.129"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.218-1"
+      }
+    },
+    "3974efaf68c77533b42d": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc0.2bca25eaeba6.2"
+      },
+      "linux": {
+        "fix_commit": "2e488f13755ffbb60f307e991b27024716a33b29"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-52.58"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.140-1"
+      }
+    },
+    "3c010e21296f33a5dc16": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.11.11-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "d6c1b3599b2feb5c7291f5ac3a36e5fa7cedb234"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-126.136"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "3ee481e21fd75e14c397": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.50-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.18.50"
+      },
+      "linux": {
+        "fix_commit": "08e136ebd193eae7d5eff4c66d576c4a2dabdc3f"
+      }
+    },
+    "3f6a670108ce43356017": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.6.0-0.rc0.6c1b980a7e79.1.eln130"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "f66af88e33212b57ea86da2c5d66c0d9d5c46344"
+      }
+    },
+    "48b0652a95834717f190": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.17.13-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.17.13"
+      },
+      "linux": {
+        "fix_commit": "3637d34b35b287ab830e66048841ace404382b67"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.244-1"
+      }
+    },
+    "4a9f9820bd8d302e22f7": {
+      "fedora": {
+        "arch": "arm64",
+        "target_tag": "kernel-6.6.0-0.rc0.99d99825fc07.3.eln130"
+      },
+      "suse": {
+        "arch": "arm64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "8bd795fedb8450ecbef18eeadbd23ed8fc7630f5"
+      },
+      "ubuntu": {
+        "arch": "arm64",
+        "target_tag": "Ubuntu-5.15.0-92.102"
+      }
+    },
+    "4c0d0c4cde787116d465": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.12.0-0.rc4.39"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "1bf4470a3939c678fb822073e9ea77a0560bc6bb"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-144.155"
+      }
+    },
+    "4d7cd7dd0ce1aa8d5c65": {
+      "fedora": {
+        "arch": "arm64",
+        "target_tag": "kernel-6.15.0-0.rc1.a24588245776.17"
+      },
+      "suse": {
+        "arch": "arm64",
+        "target_tag": "v6.14.11"
+      },
+      "linux": {
+        "fix_commit": "0405d4b63d082861f4eaff9d39c78ee9dc34f845"
+      },
+      "ubuntu": {
+        "arch": "arm64",
+        "target_tag": "Ubuntu-5.15.0-144.155"
+      },
+      "debian": {
+        "arch": "arm64",
+        "target_tag": "debian/5.10.234-1"
+      }
+    },
+    "4e6e7e4279d046613bc5": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.14.11-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.14.11"
+      },
+      "linux": {
+        "fix_commit": "fdf480da5837c23b146c4743c18de97202fcab37"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-141.151"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.234-1"
+      }
+    },
+    "4fd66a69358fc15ae2ad": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.9.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "9f6958ba2e902f9820c594869bd710ba74b7c4c0"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-119.129"
+      }
+    },
+    "51baee846ddab52d5230": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.6.15-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "af73483f4e8b6f5c68c9aa63257bdd929a9c194a"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-95.105"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.205-2"
+      }
+    },
+    "55cc59267340fad29512": {
+      "linux": {
+        "fix_commit": "e6db6f9398dadcbc06318a133d4c44a2d3844e61"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-69.76"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "57e3e98f7e3b80f64d56": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.3.0-0.rc0.ae3419fbac84.9"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.24.66--sle15-sp4-updates"
+      },
+      "linux": {
+        "fix_commit": "07db5e247ab5858439b14dd7cc1fe538b9efcf32"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-73.80"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "58c872f7790a4d2ac951": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.12.15-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.12.109"
+      },
+      "linux": {
+        "fix_commit": "35f56c554eb1b56b77b3cf197a6b00922d49033d"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-130.140"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "5d4cb6b4409edfd18646": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.9.0-0.rc6.f03359bca01b.56"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "4efaa5acf0a1d2b5947f98abb3acf8bfd966422b"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-119.129"
+      }
+    },
+    "5e3f9b2a67b45f16d4e6": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.9.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "795bb82d12a16a4cee42845b0e4c7e3276574e5d"
+      }
+    },
+    "5f3a973ed3dfb85a6683": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.15.0-0.rc1.a24588245776.17"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.14.11"
+      },
+      "linux": {
+        "fix_commit": "bb5e07cb927724e0b47be371fa081141cfb14414"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-144.155"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.234-1"
+      }
+    },
+    "5f8f3acdee1ec7a7ef7b": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.50-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.18.50"
+      },
+      "linux": {
+        "fix_commit": "826af7fa62e347464b1b4e0ba2fe19a92438084f"
+      }
+    },
+    "6087eafb76a94c4ac9eb": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc4.f141df371335.37"
+      },
+      "linux": {
+        "fix_commit": "1de09a7281edecfdba19b3a07417f6d65243ab5f"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-60.66"
+      }
+    },
+    "60f291a24acecb3c2bd5": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.2.16-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.24.69--sle15-sp4-updates"
+      },
+      "linux": {
+        "fix_commit": "53cafe1d6d8ef9f93318e5bfccc0d24f27d41ced"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-73.80"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "621409285c4156a009b3": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.7.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "ded85b0c0edd8f45fec88783d7555a5b982449c1"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-101.111"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.205-2"
+      }
+    },
+    "63d688f1d899c588fb71": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-5.17.15-0"
+      },
+      "linux": {
+        "fix_commit": "eafc0a02391b7b36617b36c97c4b5d6832cf5e24"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-33.34"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.106-1"
+      }
+    },
+    "65e940cfb8f99a97aca7": {
+      "fedora": {
+        "arch": "arm64",
+        "target_tag": "kernel-6.7.12-0"
+      },
+      "suse": {
+        "arch": "arm64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "731ab1f9828800df871c5a7ab9ffe965317d3f15"
+      },
+      "ubuntu": {
+        "arch": "arm64",
+        "target_tag": "Ubuntu-5.15.0-108.118"
+      }
+    },
+    "66c146268dc88f4341fd": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.15.0-0.rc0.4e82c87058f4.7"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.14.11"
+      },
+      "linux": {
+        "fix_commit": "a406aff8c05115119127c962cbbbbd202e1973ef"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-141.151"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.234-1"
+      }
+    },
+    "683f8cb11b94b1824c77": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.14.11-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.14.11"
+      },
+      "linux": {
+        "fix_commit": "5df5dafc171b90d0b8d51547a82657cd5a1986c7"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-144.155"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.234-1"
+      }
+    },
+    "69c9fdccc6dd08961d34": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc4.f141df371335.37"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.24.60--sle15-sp4-updates"
+      },
+      "linux": {
+        "fix_commit": "c8af247de385ce49afabc3bf1cf4fd455c94bfe8"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-60.66"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.149-2"
+      }
+    },
+    "6a3aa63412255587b21b": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.13.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.13.12"
+      },
+      "linux": {
+        "fix_commit": "0c0214df28f0dba8de084cb4dedc0c459dfbc083"
+      }
+    },
+    "6a93efb725385bc4b2e9": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.5.13-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "cade5397e5461295f3cb87880534b6a07cafa427"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-92.102"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.191-1"
+      }
+    },
+    "6ba92bd00d5093f7e371": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc5.fe24a97cf254.44"
+      },
+      "linux": {
+        "fix_commit": "4e3c51f4e805291b057d12f5dda5aeb50a538dc4"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-60.66"
+      }
+    },
+    "6c6c08700f9480c41fe3": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.11.11-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "0e735a4c6137262bcefe45bb52fde7b1f5fc6c4d"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-126.136"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "6c8215822f35fdb35667": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.13.0-0.rc0.fcc79e1714e8.6"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.12.109"
+      },
+      "linux": {
+        "fix_commit": "04317f4eb2aad312ad85c1a17ad81fe75f1f9bc7"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-134.145"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "74db8b3087f293d3a13a": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.5.0-0.rc5.374a7f47bf40.39.el127"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "f8654743a0e6909dc634cbfad6db6816f10f3399"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-89.99"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.179-5"
+      }
+    },
+    "7534f060ebda6b8b51b3": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.13.0-0.rc1.feffde684ac2.18"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.12.109"
+      },
+      "linux": {
+        "fix_commit": "265e98f72bac6c41a4492d3e30a8e5fd22fe0779"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-134.145"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "78d4495558999f55d1da": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.4.0-0.rc1.cc3c44c9fda2.20"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.24.63--sle15-sp4-updates"
+      },
+      "linux": {
+        "fix_commit": "9b5a04ac3ad9898c4745cba46ea26de74ba56a8e"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-80.89"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.179-5"
+      }
+    },
+    "7a4842f0b1801230a989": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.12.0-0.rc1.0c559323bbaa.21"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "c226964ec786f3797ed389a16392ce4357697d24"
+      }
+    },
+    "7e9494b8b399902e994e": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.4.0-0.rc0.0cfd8703e7da.4"
+      },
+      "linux": {
+        "fix_commit": "22ed903eee23a5b174e240f1cdfa9acf393a5210"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-78.85"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.179-5"
+      }
+    },
+    "7efb5850a17ba6ce098b": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.13.0-0.rc1.feffde684ac2.18"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.12.109"
+      },
+      "linux": {
+        "fix_commit": "f10593ad9bc36921f623361c9e3dd96bd52d85ee"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "822d1359297e2694f873": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.6.0-0.rc0.99d99825fc07.3.eln130"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "3e019d8a05a38abb5c85d4f1e85fda964610aa14"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-92.102"
+      }
+    },
+    "8258d5439c49d4c35f43": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.16.0-0.rc6.155a3c003e55.53"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.15.11"
+      },
+      "linux": {
+        "fix_commit": "0d0777ccaa2d46609d05b66ba0096802a2746193"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.237-1"
+      }
+    },
+    "84fe685c02cd112a2ac3": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.9.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "093d9603b60093a9aaae942db56107f6432a5dca"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-119.129"
+      }
+    },
+    "8778f030156c6cd16d72": {
+      "linux": {
+        "fix_commit": "0e8235d28f3a0e9eda9f02ff67ee566d5f42b66b"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-78.85"
+      }
+    },
+    "893c55305230e719a203": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.5.0-0.rc6.4853c74bd7ab.46.el130"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "3c4f8333b582487a2d1e02171f1465531cde53e3"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-89.99"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.191-1"
+      }
+    },
+    "8a5a459f324d510ea15a": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.2.16-0"
+      },
+      "linux": {
+        "fix_commit": "e9109a92d2a95889498bed3719cd2318892171a2"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-131.141"
+      }
+    },
+    "8b64dec3affaed7b3af5": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.16.0-0.rc1.f09079bd04a9.18"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.15.11"
+      },
+      "linux": {
+        "fix_commit": "d13a3824bfd2b4774b671a75cf766a16637a0e67"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-153.163"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.237-1"
+      }
+    },
+    "8ebb469b64740648f1c3": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.2.0-0.rc0.6feb57c2fd7c.9"
+      },
+      "linux": {
+        "fix_commit": "4f1dc7d9756e66f3f876839ea174df2e656b7f79"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-67.74"
+      }
+    },
+    "8f747f62763bc6c32916": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc2.b229b6ca5abb.23"
+      },
+      "linux": {
+        "fix_commit": "d4bc8271db21ea9f1c86a1ca4d64999f184d4aae"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-58.64"
+      }
+    },
+    "900962ac9bf1860033f2": {
+      "fedora": {
+        "arch": "arm64",
+        "target_tag": "kernel-6.17.13-0"
+      },
+      "suse": {
+        "arch": "arm64",
+        "target_tag": "v6.17.13"
+      },
+      "linux": {
+        "fix_commit": "fe7a283b39160153b6d1bd7f61b0a9d5d44987a8"
+      }
+    },
+    "916742d5d24f6c254761": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.0-0.rc2.566771afc7a8.28"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.17.13"
+      },
+      "linux": {
+        "fix_commit": "4b1270902609ef0d935ed2faa2ea6d122bd148f5"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.244-1"
+      }
+    },
+    "9228d6098455bb209ec8": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc7.ef4d3ea40565.54"
+      },
+      "linux": {
+        "fix_commit": "517e6a301f34613bff24a8e35b5455884f2d83d8"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-60.66"
+      }
+    },
+    "96d5d14c47d97015c624": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.13.0-0.rc1.feffde684ac2.18"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.12.109"
+      },
+      "linux": {
+        "fix_commit": "985ebec4ab0a28bb5910c3b1481a40fbf7f9e61d"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-134.145"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "98cc76a76de46b3714d4": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.0-0.rc0.fd94619c4336.9"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.17.13"
+      },
+      "linux": {
+        "fix_commit": "2d8636119b92970ba135c3c4da87d24dbfdeb8ca"
+      }
+    },
+    "9ba7a8cdae0440edd57b": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.12.15-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.12.109"
+      },
+      "linux": {
+        "fix_commit": "7e20434cbca814cb91a0a261ca0106815ef48e5f"
+      }
+    },
+    "9c2811fd56591639ff5f": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.4.0-0.rc0.0cfd8703e7da.4"
+      },
+      "linux": {
+        "fix_commit": "ab84eee4c7ab929996602eda7832854c35a6dda2"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-78.85"
+      }
+    },
+    "9ca7a12fd736d93e0232": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.18-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.24.38--sle15-sp4-updates"
+      },
+      "linux": {
+        "fix_commit": "7d21e0b1b41b21d628bf2afce777727bd4479aa5"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-67.74"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "9dfe490c8176301c1d06": {
+      "linux": {
+        "fix_commit": "7c55b78818cfb732680c4a72ab270cc2d2ee3d0f"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-119.129"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.218-1"
+      }
+    },
+    "9f6d080dece587cfdd4c": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.19.14-8"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.19.14"
+      },
+      "linux": {
+        "fix_commit": "44b9553c3dd043f14903d8ae5d4e7a9797c6d92e"
+      }
+    },
+    "9fcea5ef6dc4dc72d334": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.6.0-0.rc6.06dc10eae55b.49"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "8e7e27b2ee1e19c4040d4987e345f678a74c0aed"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-95.105"
+      }
+    },
+    "a56aa983ce6a1bf12485": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.50-0"
+      },
+      "linux": {
+        "fix_commit": "72262330f7b3ad2130e800cecf02adcce3c32c77"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.247-1"
+      }
+    },
+    "a7c1ec5b1d71ceaa5186": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.3.0-0.rc6.e62252bc55b6.51"
+      },
+      "linux": {
+        "fix_commit": "f4e9e0e69468583c2c6d9d5c7bfc975e292bf188"
+      }
+    },
+    "aa620fb1ece874a3f34c": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-5.19.0-0.rc2.47700948a4ab.24"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.22--SLE-15-SP4-Full-GM"
+      },
+      "linux": {
+        "fix_commit": "90bc2af24638659da56397ff835f3c95a948f991"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-47.51"
+      }
+    },
+    "aad58150cbc64ba41bdc": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.4.16-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "ea2b62f305893992156a798f665847e0663c9f41"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-87.97"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.179-5"
+      }
+    },
+    "b12826218502df019f9d": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.16.0-0.rc0.4cb6c8af8591.8"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.15.11"
+      },
+      "linux": {
+        "fix_commit": "9126d2754c5e5d1818765811a10af0a14cf1fa0a"
+      }
+    },
+    "b20bbf680bb0f2ecedae": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.50-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.18.50"
+      },
+      "linux": {
+        "fix_commit": "390ac56cf0f687de53695648bc6f2259a7eae429"
+      }
+    },
+    "b390c8062d8387b6272a": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.12.15-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.12.109"
+      },
+      "linux": {
+        "fix_commit": "2e8a12b82c40466204a832cf1a3ae9e9080710dc"
+      }
+    },
+    "b563d33852b893653a9e": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.3.0-0.rc1.16"
+      },
+      "linux": {
+        "fix_commit": "9781e98a97110f5e76999058368b4be76a788484"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-78.85"
+      }
+    },
+    "b5eb72a560b8149a1885": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.16.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.16.12"
+      },
+      "linux": {
+        "fix_commit": "3d71b8b9abae68f6dfc434f779e1139370fbe891"
+      }
+    },
+    "b65e0af58423fc8a73aa": {
+      "fedora": {
+        "arch": "arm64",
+        "target_tag": "kernel-6.12.0-0.rc4.39"
+      },
+      "suse": {
+        "arch": "arm64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "f504465970aebb2467da548f7c1efbbf36d0f44b"
+      },
+      "ubuntu": {
+        "arch": "arm64",
+        "target_tag": "Ubuntu-5.15.0-131.141"
+      },
+      "debian": {
+        "arch": "arm64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "b72d86aa5df17ce74c60": {
+      "fedora": {
+        "arch": "arm64",
+        "target_tag": "kernel-6.10.14-0"
+      },
+      "suse": {
+        "arch": "arm64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "807067bf014d4a3ae2cc55bd3de16f22a01eb580"
+      },
+      "ubuntu": {
+        "arch": "arm64",
+        "target_tag": "Ubuntu-5.15.0-124.134"
+      },
+      "debian": {
+        "arch": "arm64",
+        "target_tag": "debian/5.10.223-1"
+      }
+    },
+    "b75c138e9286ac742647": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-5.19.0-0.rc3.de5c208d533a.29"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.24.63--sle15-sp4-updates"
+      },
+      "linux": {
+        "fix_commit": "3b9bc84d311104906d2b4995a9a02d7b7ddab2db"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-47.51"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.127-2"
+      }
+    },
+    "b7854dc75e15ffc8c2ae": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.5.0-0.rc0.a901a3568fd2.8"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "f1e1765aad7de7a8b8102044fc6a44684bc36180"
+      }
+    },
+    "b892240eac461e488d51": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.2.0-0.rc0.6feb57c2fd7c.9"
+      },
+      "linux": {
+        "fix_commit": "557d19675a470bb0a98beccec38c5dc3735c20fa"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-67.74"
+      }
+    },
+    "b8c672b0e22615c80fe0": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc0.4c86114194e6.5"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-5.14.21-150400.24.28--sle15-sp4-updates"
+      },
+      "linux": {
+        "fix_commit": "d325dc6eb763c10f591c239550b8c7e5466a5d09"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-56.62"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.140-1"
+      }
+    },
+    "bbe84a4010eeea00982d": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.6.15-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "c95f919567d6f1914f13350af61a1b044ac85014"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-101.111"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.205-2"
+      }
+    },
+    "bc79f8d1898960d41073": {
+      "linux": {
+        "fix_commit": "493c71926c20309226b6d73f6b661a9813de5f0b"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-95.105"
+      }
+    },
+    "bf4bb7731ef73b83a3b4": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.4.0-0.rc0.0cfd8703e7da.4"
+      },
+      "linux": {
+        "fix_commit": "835659598c67907b98cd2aa57bb951dfaf675c69"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-78.85"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.179-5"
+      }
+    },
+    "bfd77469c8966de076f7": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.0-0.rc5.6fa9041b7177.47"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.17.13"
+      },
+      "linux": {
+        "fix_commit": "05a1fc5efdd8560f34a3af39c9cf1e1526cc3ddf"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.244-1"
+      }
+    },
+    "bfde3bef047a81b8fde6": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.7.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "5ae1e9922bbdbaeb9cfbe91085ab75927488ac0f"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-108.118"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.209-2"
+      }
+    },
+    "c103d3808a0de5faaf80": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.4.0-0.rc0.fc4354c6e5c2.15"
+      },
+      "linux": {
+        "fix_commit": "1bba82fe1afac69c85c1f5ea137c8e73de3c8032"
+      }
+    },
+    "c12e2f941af1feb5632c": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.12.0-0.rc0.de5cb0dcb74c.10"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "333b4fd11e89b29c84c269123f871883a30be586"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-134.145"
+      }
+    },
+    "c4b7aa0513823e2ea880": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.16.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.16.12"
+      },
+      "linux": {
+        "fix_commit": "af0db3c1f898144846d4c172531a199bb3ca375d"
+      }
+    },
+    "c90849c50ed209d77689": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.6.0-0.rc6.06dc10eae55b.49"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "18f547f3fc074500ab5d419cf482240324e73a7e"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-95.105"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.197-1"
+      }
+    },
+    "c986d2a447ac6fb27b02": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.2.0-0.rc0.6feb57c2fd7c.9"
+      },
+      "linux": {
+        "fix_commit": "0e8235d28f3a0e9eda9f02ff67ee566d5f42b66b"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-78.85"
+      }
+    },
+    "ca8bf833622a1662745b": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-5.16.20-0"
+      },
+      "linux": {
+        "fix_commit": "80912cef18f16f8fe59d1fb9548d4364342be360"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-22.22"
+      }
+    },
+    "caa188bdfc1eeafeb418": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.2.0-0.rc5.c96618275234.43"
+      },
+      "linux": {
+        "fix_commit": "611792920925fb088ddccbe2783c7f92fdfb6b64"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-71.78"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "ce750e124675d4599449": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.8.12-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "0a0b79ea55de8514e1750884e5fec77f9fdd01ee"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-108.118"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.209-2"
+      }
+    },
+    "d173bf8a5a7faeede34c": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.13.0-0.rc5.ccb98ccef0e5.43"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.12.109"
+      },
+      "linux": {
+        "fix_commit": "5f3fd772d152229d94602bca243fbb658068a597"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-134.145"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "d55757faa9b80590767b": {
+      "fedora": {
+        "arch": "arm64",
+        "target_tag": "kernel-5.17.0-0"
+      },
+      "linux": {
+        "fix_commit": "a635415a064e77bcfbf43da413fd9dfe0bbed9cb"
+      },
+      "ubuntu": {
+        "arch": "arm64",
+        "target_tag": "Ubuntu-5.15.0-33.34"
+      },
+      "debian": {
+        "arch": "arm64",
+        "target_tag": "debian/5.10.106-1"
+      }
+    },
+    "d796ad2656d5b38910ee": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.12.15-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.12.109"
+      },
+      "linux": {
+        "fix_commit": "fb6f20ecb121cef4d7946f834a6ee867c4e21b4a"
+      }
+    },
+    "d79afb004be235636ee8": {
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "49ae997f8f0d5e268bbd271c5fd66166ce8287fe"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-119.129"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.221-1"
+      }
+    },
+    "d882d57193079e379309": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.4.0-0.rc0.0cfd8703e7da.4"
+      },
+      "linux": {
+        "fix_commit": "b8c44949044e5f7f864525fdffe8e95135ce9ce5"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-78.85"
+      }
+    },
+    "dc3b1cf9111ab5fe98e7": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.18-0"
+      },
+      "linux": {
+        "fix_commit": "c53ed55cb275344086e32a7080a6b19cb183650b"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-67.74"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "e04e2c007ba2c80476cb": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.16.0-0.rc3.ee88bddf7f2f.34"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.15.11"
+      },
+      "linux": {
+        "fix_commit": "34a500caf48c47d5171f4aa1f237da39b07c6157"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-153.163"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.237-1"
+      }
+    },
+    "e2df3a66f7d16fa6ec55": {
+      "fedora": {
+        "arch": "arm64",
+        "target_tag": "kernel-6.16.0-0.rc6.155a3c003e55.53"
+      },
+      "suse": {
+        "arch": "arm64",
+        "target_tag": "v6.15.11"
+      },
+      "linux": {
+        "fix_commit": "a0075accbf0d76c2dad1ad3993d2e944505d99a0"
+      },
+      "debian": {
+        "arch": "arm64",
+        "target_tag": "debian/5.10.237-1"
+      }
+    },
+    "e5167d7144a62715044c": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.9.0-0.rc1.17"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "18685451fc4e546fc0e718580d32df3c0e5c8272"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-119.129"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.226-1"
+      }
+    },
+    "e836ff7133ac02be825f": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.18-0"
+      },
+      "linux": {
+        "fix_commit": "8d824e69d9f3fa3121b2dda25053bae71e2460d2"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-67.74"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "e918523f77e62790d6d9": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-5.16.20-0"
+      },
+      "linux": {
+        "fix_commit": "6069da443bf65f513bb507bb21e2f87cfb1ad0b6"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-22.22"
+      }
+    },
+    "ec33a1a006ed5abe7309": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.18.50-0"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.18.50"
+      },
+      "linux": {
+        "fix_commit": "d7ff61e6f3ef856da82bb90cbd0391839a8917a4"
+      }
+    },
+    "f1faa20eec55e0c8644c": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.5.0-0.rc0.6aeadf7896bf.2"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+      },
+      "linux": {
+        "fix_commit": "47cfdc338d674d38f4b2f22b7612cc6a2763ba27"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-87.97"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.191-1"
+      }
+    },
+    "f24934fe125a19d77eae": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc0.2bca25eaeba6.2"
+      },
+      "linux": {
+        "fix_commit": "ed9605a66b62f27513aba1d95f7d470c4abda29f"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-58.64"
+      }
+    },
+    "f61594de72d6705aea03": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.2.16-0"
+      },
+      "linux": {
+        "fix_commit": "e58a171d35e32e6e8c37cfe0e8a94406732a331f"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-78.85"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "f816fa82f8783f7a02bb": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.0-0.rc4.f141df371335.37"
+      },
+      "linux": {
+        "fix_commit": "8cccf05fe857a18ee26e20d11a8455a73ffd4efd"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-60.66"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.149-2"
+      }
+    },
+    "f8f3dfa4abc489e768a1": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.1.18-0"
+      },
+      "linux": {
+        "fix_commit": "d3b7b4afd6b2c344eabf9cc26b8bfa903c164c7c"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-71.78"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.162-1"
+      }
+    },
+    "fc519d7875f2d9186c1f": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.14.0-0.rc0.9c5968db9e62.8"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.13.12"
+      },
+      "linux": {
+        "fix_commit": "f7c848431632598ff9bce57a659db6af60d75b39"
+      },
+      "ubuntu": {
+        "arch": "amd64",
+        "target_tag": "Ubuntu-5.15.0-139.149"
+      },
+      "debian": {
+        "arch": "amd64",
+        "target_tag": "debian/5.10.234-1"
+      }
+    },
+    "feb0dc579bbe30a13190": {
+      "fedora": {
+        "arch": "amd64",
+        "target_tag": "kernel-6.16.0-0.rc1.2c4a1f3fe03e.20"
+      },
+      "suse": {
+        "arch": "amd64",
+        "target_tag": "v6.15.11"
+      },
+      "linux": {
+        "fix_commit": "e6ed54e86aae9e4f7286ce8d5c73780f91b48d1c"
+      }
+    }
+  }
+}

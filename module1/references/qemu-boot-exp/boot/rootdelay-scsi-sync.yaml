@@ -1,0 +1,24 @@
+id: rootdelay-scsi-sync
+failure_type: QEMU_BOOT
+priority: 22
+when:
+  logs_any:
+    - "Waiting for root device"
+  config:
+    - any_builtin: [SCSI, BLK_DEV_SD, ATA]
+  qemu:
+    - already_tried_root_device: true
+    - still_no: "VFS: Mounted root"
+then:
+  cmdline.set:
+    rootdelay: "15"
+  cmdline.ensure:
+    - rootwait
+    - scsi_mod.scan=sync
+  if_still_fail:
+    cmdline.set:
+      rootdelay: "30"
+do_not:
+  - Do not change root to sda1 or vda1.
+validate:
+  - "VFS: Mounted root"

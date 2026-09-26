@@ -1,0 +1,18 @@
+id: panic-on-warn-off
+failure_type: QEMU_BOOT
+priority: 26
+when:
+  logs_any:
+    - "Kernel panic"
+    - panic_on_warn
+  config:
+    - builtin: KASAN
+  qemu:
+    - cmdline_lacks: panic_on_warn=0
+then:
+  cmdline.ensure:
+    - panic_on_warn=0
+do_not:
+  - Do not require panic_on_warn=1 for KASAN reports.
+validate:
+  - "VFS: Mounted root"

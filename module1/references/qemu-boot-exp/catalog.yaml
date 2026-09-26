@@ -1,0 +1,166 @@
+defaults:
+  - id: default-linux-amd64
+    target: linux/amd64
+    file: defaults/linux-amd64.yaml
+  - id: default-linux-arm64
+    target: linux/arm64
+    file: defaults/linux-arm64.yaml
+skills:
+  - id: earlyprintk-serial
+    file: boot/earlyprintk-serial.yaml
+    failure_type: QEMU_BOOT
+    priority: 9
+    log_hints:
+      - "terminating on signal"
+  - id: kasan-shadow-memory
+    file: boot/kasan-shadow-memory.yaml
+    failure_type: QEMU_BOOT
+    priority: 10
+    log_hints:
+      - kasan_populate_shadow
+      - "Failed to allocate page"
+  - id: no5lvl-kasan
+    file: boot/no5lvl-kasan.yaml
+    failure_type: QEMU_BOOT
+    priority: 11
+    log_hints:
+      - kasan_populate_shadow
+      - "5-level paging"
+  - id: arm64-boot-console-initrd
+    file: boot/arm64-boot-console-initrd.yaml
+    failure_type: QEMU_BOOT
+    priority: 12
+    log_hints:
+      - "Failed to create /dev/root"
+      - "Warning: unable to open an initial console"
+  - id: nokaslr-cea-offset
+    file: boot/nokaslr-cea-offset.yaml
+    failure_type: QEMU_BOOT
+    priority: 15
+    log_hints:
+      - "Inode-cache hash table"
+  - id: virtio-blk-root-vda
+    file: boot/virtio-blk-root-vda.yaml
+    failure_type: QEMU_BOOT
+    priority: 20
+    log_hints:
+      - "Waiting for root device /dev/sda"
+      - "VFS: Cannot open root device"
+      - "Unable to mount root fs"
+      - "unknown-block("
+  - id: ide-sda-root
+    file: boot/ide-sda-root.yaml
+    failure_type: QEMU_BOOT
+    priority: 21
+    log_hints:
+      - "Waiting for root device /dev/vda"
+      - "VFS: Cannot open root device"
+      - "Unable to mount root fs"
+  - id: rootdelay-scsi-sync
+    file: boot/rootdelay-scsi-sync.yaml
+    failure_type: QEMU_BOOT
+    priority: 22
+    log_hints:
+      - "Waiting for root device"
+      - scsi
+  - id: raw-root-no-partition
+    file: boot/raw-root-no-partition.yaml
+    failure_type: QEMU_BOOT
+    priority: 23
+    log_hints:
+      - "VFS: Cannot open root device \"sda1\""
+      - "VFS: Cannot open root device \"vda1\""
+  - id: lsm-slot-limit
+    file: boot/lsm-slot-limit.yaml
+    failure_type: QEMU_BOOT
+    priority: 24
+    log_hints:
+      - "Too many LSMs registered"
+  - id: nr-cpus-cap
+    file: boot/nr-cpus-cap.yaml
+    failure_type: QEMU_BOOT
+    priority: 25
+    log_hints:
+      - smpboot
+      - "Brought up"
+  - id: panic-on-warn-off
+    file: boot/panic-on-warn-off.yaml
+    failure_type: QEMU_BOOT
+    priority: 26
+    log_hints:
+      - panic_on_warn
+      - "Kernel panic"
+      - "WARNING:"
+  - id: arm64-virtio-pci-not-mmio
+    file: device/arm64-virtio-pci-not-mmio.yaml
+    failure_type: QEMU_DEVICE
+    priority: 30
+    log_hints:
+      - "Waiting for root device /dev/vda"
+      - virtio_mmio
+  - id: binfmt-systemd-mask
+    file: ssh/binfmt-systemd-mask.yaml
+    failure_type: QEMU_SSH
+    priority: 30
+    log_hints:
+      - "Failed to mount /proc/sys/fs/binfmt_misc"
+      - "Dependency failed for Local File Systems"
+      - "Reached target Emergency Mode"
+      - "Emergency Mode"
+      - binfmt_misc
+  - id: mask-network-wait
+    file: ssh/mask-network-wait.yaml
+    failure_type: QEMU_SSH
+    priority: 41
+    log_hints:
+      - wait_ssh
+      - NetworkManager-wait-online
+      - systemd-networkd-wait-online
+      - ifupdown
+  - id: e1000-to-virtio-net
+    file: ssh/e1000-to-virtio-net.yaml
+    failure_type: QEMU_SSH
+    priority: 42
+    log_hints:
+      - wait_ssh
+      - "Starting sshd"
+      - eth0
+  - id: e1000-force-builtin
+    file: ssh/e1000-force-builtin.yaml
+    failure_type: QEMU_SSH
+    priority: 45
+    log_hints:
+      - wait_ssh
+      - "Starting sshd"
+      - eth0
+  - id: stable-eth-ifnames
+    file: ssh/stable-eth-ifnames.yaml
+    failure_type: QEMU_SSH
+    priority: 31
+    log_hints:
+      - "renamed from eth0"
+      - "Raise network interfaces"
+  - id: ip-dhcp-ifnames
+    file: ssh/ip-dhcp-ifnames.yaml
+    failure_type: QEMU_SSH
+    priority: 43
+    log_hints:
+      - wait_ssh
+      - "Connection refused"
+      - "banner exchange"
+  - id: cloud-init-mask
+    file: ssh/cloud-init-mask.yaml
+    failure_type: QEMU_SSH
+    priority: 44
+    log_hints:
+      - cloud-init
+      - wait_ssh
+  - id: hostfwd-port-retry
+    file: ssh/hostfwd-port-retry.yaml
+    failure_type: QEMU_SSH
+    priority: 5
+    log_hints:
+      - "Could not set up host forwarding"
+      - "Address already in use"
+      - allocate_ssh_port
+      - "Operation not permitted"

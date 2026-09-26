@@ -1,0 +1,28 @@
+id: virtio-blk-root-vda
+failure_type: QEMU_BOOT
+priority: 20
+when:
+  logs_any:
+    - "Waiting for root device /dev/sda"
+    - "VFS: Cannot open root device"
+    - "Unable to mount root fs"
+    - "unknown-block("
+  config:
+    - builtin: VIRTIO_BLK
+    - builtin: VIRTIO_PCI
+  qemu:
+    - root_is: ["/dev/sda", sda]
+      or_block_device: [ide, null, ""]
+then:
+  vm.block_device: virtio-blk-pci
+  cmdline.set:
+    root: /dev/vda
+  cmdline.ensure:
+    - rootwait
+    - rootfstype=ext4
+    - rootdelay=5
+do_not:
+  - Do not use sda1 or vda1 on an unpartitioned disk.
+  - Do not rebuild the kernel to force VIRTIO_BLK=y; this skill requires it already built-in.
+validate:
+  - "VFS: Mounted root"

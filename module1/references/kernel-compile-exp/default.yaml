@@ -1,0 +1,37 @@
+id: default-compile
+kind: compile
+then:
+  enable:
+    - KCOV
+    - KCOV_INSTRUMENT_ALL
+    - KCOV_ENABLE_COMPARISONS
+    - KASAN
+    - KASAN_INLINE
+    - DEBUG_INFO
+    - DEBUG_FS
+    - KALLSYMS
+    - KALLSYMS_ALL
+    - FTRACE
+    - FUNCTION_TRACER
+    - DYNAMIC_FTRACE
+    # amd64 default machine attaches e1000. Distro configs ship E1000=m, and the
+    # tiny initrd plus the shared rootfs have no matching .ko, so the guest never
+    # gets a NIC and QEMU never reaches SSH. Force the whole dependency chain =y
+    # (olddefconfig drops E1000 if a parent stays n). E1000E is a different driver.
+    - NET
+    - PCI
+    - NETDEVICES
+    - ETHERNET
+    - NET_VENDOR_INTEL
+    - E1000
+  disable:
+    - DEBUG_INFO_BTF
+    - DEBUG_INFO_BTF_MODULES
+  skip_if: built
+do_not:
+  - Do not replace the tree's .config; reuse the distro default it already carries.
+  - Do not rebuild a tree that already has vmlinux and the arch boot image.
+  - Do not enable extra configs beyond this list on the first build.
+validate:
+  - vmlinux exists
+  - arch boot image exists

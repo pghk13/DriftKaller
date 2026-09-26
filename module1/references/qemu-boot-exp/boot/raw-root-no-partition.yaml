@@ -1,0 +1,21 @@
+id: raw-root-no-partition
+failure_type: QEMU_BOOT
+priority: 23
+when:
+  logs_any:
+    - "VFS: Cannot open root device \"sda1\""
+    - "VFS: Cannot open root device \"vda1\""
+    - "unknown-block(8,1)"
+  qemu:
+    - image_looks_like: raw-ext-or-unpartitioned-qcow2-overlay
+then:
+  cmdline.set:
+    root: /dev/sda
+  cmdline.ensure:
+    - rootwait
+    - rootfstype=ext4
+do_not:
+  - Do not use sda1 or vda1 on an unpartitioned root filesystem.
+  - Use a UUID root= only when the disk is partitioned and the UUID is known.
+validate:
+  - "VFS: Mounted root"

@@ -1,0 +1,22 @@
+id: kasan-shadow-memory
+failure_type: QEMU_BOOT
+priority: 10
+when:
+  logs_any:
+    - kasan_populate_shadow
+    - "Failed to allocate page"
+  config:
+    - builtin: KASAN
+  qemu:
+    - vm.mem_mb_lt: 4096
+then:
+  vm.mem: 4096
+  if_still_fail:
+    vm.mem: 8192
+  if_still_fail_large_vmlinux:
+    vm.mem: 16384
+do_not:
+  - Do not disable KASAN to make the guest boot.
+validate:
+  - no kasan_populate_shadow panic
+  - "VFS: Mounted root"

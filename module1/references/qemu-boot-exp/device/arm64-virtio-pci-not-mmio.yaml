@@ -1,0 +1,24 @@
+id: arm64-virtio-pci-not-mmio
+failure_type: QEMU_DEVICE
+priority: 30
+when:
+  qemu:
+    - target: linux/arm64
+    - vm.block_device: virtio-blk-device
+  config:
+    - not_builtin: VIRTIO_MMIO
+    - builtin: VIRTIO_BLK
+    - builtin: VIRTIO_PCI
+  logs_any:
+    - "Waiting for root device /dev/vda"
+    - "Failed to create /dev/root"
+then:
+  vm.block_device: virtio-blk-pci
+  vm.net_device: virtio-net-pci,netdev=net0
+  cmdline.set:
+    root: /dev/vda
+do_not:
+  - Do not put virtio_mmio.ko in the initrd as the first fix; switch the device to virtio-pci.
+  - Do not use the amd64 IDE/sda machine model on arm64.
+validate:
+  - "VFS: Mounted root"

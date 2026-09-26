@@ -1,0 +1,19 @@
+id: hostfwd-port-retry
+failure_type: QEMU_SSH
+priority: 5
+when:
+  logs_any:
+    - "Could not set up host forwarding"
+    - "Address already in use"
+    - allocate_ssh_port
+    - "socket: Operation not permitted"
+then:
+  harness.retry_hostfwd: true
+  harness.use_high_port: true
+  harness.clean_stale_qemu: true
+  if_permission_denied: run_on_host_that_allows_local_bind
+do_not:
+  - Do not treat host port-forwarding failure as a kernel or Kconfig problem.
+  - Do not rebuild the kernel for this failure.
+validate:
+  - no host forwarding failure in QEMU logs

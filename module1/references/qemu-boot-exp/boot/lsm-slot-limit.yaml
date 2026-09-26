@@ -1,0 +1,26 @@
+id: lsm-slot-limit
+failure_type: QEMU_BOOT
+priority: 24
+when:
+  logs_any:
+    - "Too many LSMs registered"
+  config:
+    - count_builtin_ge:
+        keys:
+          - SECURITY_SELINUX
+          - SECURITY_SMACK
+          - SECURITY_TOMOYO
+          - SECURITY_APPARMOR
+          - SECURITY_YAMA
+          - BPF_LSM
+          - SECURITY_LANDLOCK
+          - INTEGRITY
+        n: 5
+then:
+  cmdline.ensure:
+    - lsm=lockdown,capability,yama,integrity
+do_not:
+  - Do not rebuild to disable LSMs.
+validate:
+  - no Too many LSMs registered
+  - "VFS: Mounted root"

@@ -1,0 +1,22 @@
+id: nokaslr-kasan
+failure_type: QEMU_BOOT
+priority: 27
+when:
+  logs_any:
+    - "Inode-cache hash table"
+  logs_also:
+    - "Linux version"
+  config:
+    - builtin: KASAN
+    - builtin: RANDOMIZE_BASE
+  qemu:
+    - still_no: "mem auto-init"
+    - cmdline_lacks: nokaslr
+then:
+  cmdline.ensure:
+    - nokaslr
+do_not:
+  - Do not rebuild to clear CONFIG_RANDOMIZE_BASE; the cmdline token is enough.
+validate:
+  - "mem auto-init"
+  - "VFS: Mounted root"

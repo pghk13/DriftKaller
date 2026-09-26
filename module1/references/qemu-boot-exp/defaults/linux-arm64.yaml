@@ -1,0 +1,25 @@
+id: default-linux-arm64
+target: linux/arm64
+vm:
+  qemu: qemu-system-aarch64
+  machine: virt,virtualization=on,gic-version=max
+  cpu_model: cortex-a57
+  cpu: 2
+  mem: 2048
+  kvm: never
+  block_device: virtio-blk-pci
+  net_device: virtio-net-pci,netdev=net0
+initrd: tiny-boot-dev.cpio
+cmdline:
+  - console=ttyAMA0
+  - root=/dev/vda
+image:
+  file: ../dataset/images/linux-arm64.img
+  sshkey: ../dataset/images/linux-arm64.id_rsa
+  kind: unpartitioned-ext
+extra_devices:
+  - virtio-rng-pci
+qemu_flags:
+  - -display none
+  - -serial stdio
+  - -no-reboot

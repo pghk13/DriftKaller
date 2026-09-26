@@ -1,0 +1,26 @@
+id: ip-dhcp-ifnames
+failure_type: QEMU_SSH
+priority: 43
+when:
+  logs_any:
+    - wait_ssh
+    - "Connection refused"
+    - "banner exchange"
+  logs_prefer:
+    - "VFS: Mounted root"
+  qemu:
+    - or_target: [linux/arm64, linux/amd64]
+  config:
+    - or:
+        - builtin: IP_PNP
+        - target: linux/arm64
+then:
+  cmdline.ensure:
+    - ip=dhcp
+    - net.ifnames=0
+    - biosdevname=0
+  vm.net_device_if_absent: virtio-net-pci,netdev=net0
+do_not:
+  - Do not rely on ip=dhcp when CONFIG_IP_PNP is not built-in.
+validate:
+  - SSH ready

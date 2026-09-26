@@ -1,0 +1,20 @@
+id: nokaslr-cea-offset
+failure_type: QEMU_BOOT
+priority: 15
+when:
+  logs_any:
+    - "Inode-cache hash table"
+  config:
+    - builtin: RANDOMIZE_BASE
+  qemu:
+    - target: linux/amd64
+    - cmdline_lacks: nokaslr
+    - still_no: "mem auto-init"
+then:
+  cmdline.ensure:
+    - nokaslr
+do_not:
+  - Do not rebuild to clear CONFIG_RANDOMIZE_BASE; the nokaslr cmdline token skips init_cea_offsets.
+validate:
+  - "mem auto-init"
+  - "VFS: Mounted root"

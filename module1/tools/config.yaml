@@ -1,0 +1,23 @@
+# Trees Module 0 already prepared. This file is the only path interface.
+# See ../SKILL.md for field docs.
+
+output:
+  json: ../runs/{distro}/{bug_id}/compile.json
+
+policy:
+  default: ../references/kernel-compile-exp/default.yaml
+  set_builtin: ../references/kernel-compile-exp/set-builtin.yaml
+
+distros:
+  ubuntu:
+    root: ../dataset/ubuntu
+    match: "{bug_id}_*"
+  debian:
+    root: ../dataset/debian
+    match: "{bug_id}_*"
+  fedora:
+    root: ../dataset/fedora
+    match: "{bug_id}_*"
+  suse:
+    root: ../dataset/suse
+    match: "{bug_id}_*"

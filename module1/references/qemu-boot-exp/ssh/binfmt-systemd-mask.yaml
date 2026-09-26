@@ -1,0 +1,23 @@
+id: binfmt-systemd-mask
+failure_type: QEMU_SSH
+priority: 30
+when:
+  logs_any:
+    - "Failed to mount /proc/sys/fs/binfmt_misc"
+    - "Dependency failed for Local File Systems"
+    - "Reached target Emergency Mode"
+    - "Emergency Mode"
+    - binfmt_misc
+  logs_also:
+    - "VFS: Mounted root"
+  config:
+    - not_builtin: BINFMT_MISC
+then:
+  cmdline.ensure:
+    - systemd.mask=proc-sys-fs-binfmt_misc.mount
+    - systemd.mask=systemd-binfmt.service
+do_not:
+  - Do not rebuild CONFIG_BINFMT_MISC=y to finish guest bring-up.
+  - If a later PoC actually needs binfmt_misc, rebuild it then instead of keeping the mask.
+validate:
+  - SSH ready

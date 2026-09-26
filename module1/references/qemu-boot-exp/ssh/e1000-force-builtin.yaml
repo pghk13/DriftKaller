@@ -1,0 +1,19 @@
+id: e1000-force-builtin
+failure_type: QEMU_SSH
+priority: 45
+when:
+  logs_any:
+    - wait_ssh
+  config:
+    - not_builtin: E1000
+    - not_builtin: VIRTIO_NET
+  qemu:
+    - nic_is: [e1000, "e1000,netdev=net0", null, ""]
+then:
+  rebuild.set_builtin:
+    - E1000
+do_not:
+  - Do not apply this skill if VIRTIO_NET is built-in; use e1000-to-virtio-net and keep the distro .config.
+  - Do not enable unrelated syzbot configs; only the NIC the default QEMU already attaches.
+validate:
+  - SSH ready
