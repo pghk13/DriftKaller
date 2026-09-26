@@ -107,9 +107,9 @@ Then:
 2. Open `catalog.yaml` → `skills`. Keep entries whose `failure_type` matches and whose `log_hints` appear in the logs.
 3. Sort remaining entries by `priority` (lower first). Load each YAML. After the root filesystem is mounted, `binfmt-systemd-mask` (30) and `stable-eth-ifnames` (31) come before swapping the NIC or rebuilding `CONFIG_E1000`. Those two only add `-append` tokens (`systemd.mask=` for `binfmt_misc`, `net.ifnames=0 biosdevname=0`). They do not change `defaults/`. An empty serial console still tries `earlyprintk-serial` (9) first.
 4. Apply a skill only if every `when` predicate is true. Skip it if any `do_not` would be violated.
-5. Apply `then` to a **copy** of the machine (never overwrite the last attempt in place). If `then` contains `rebuild.set_builtin`, enable only those symbols on the existing `.config` and rebuild before the next boot.
-6. Treat the skill as successful only if every `validate` item holds (log substring, or `SSH ready`).
-7. If several skills match, apply one per boot, in `priority` order, unless `also_consider` names a follow-up to evaluate next.
+5. Apply every matching skill's `then` to one **copy** of the machine (never overwrite the last attempt in place). Walk them in ascending `priority`. `cmdline.ensure` tokens accumulate. If two skills set the same scalar field (`vm.block_device`, `vm.net_device`, `root=`, …) to different values, keep the lower `priority` number and do not apply the other value. An `also_consider` id is included in this same boot when its own `when` matches; do not save it for a later attempt.
+6. If any applied `then` contains `rebuild.set_builtin`, enable every listed symbol on the existing `.config` and rebuild **once**, then boot that one combined machine.
+7. The boot counts as successful only when SSH is ready. A single skill's `validate` is not a reason to boot again with the other matches held back.
 8. If none match, explore the same way the skills do: change QEMU hardware or cmdline first. Rebuild to force `=y` only for the device the current QEMU already attaches, and only when no built-in alternative exists. When a repair works, add a skill (next section).
 
 Stop when SSH to the guest succeeds. That is the whole success criterion.
@@ -124,7 +124,7 @@ Stop when SSH to the guest succeeds. That is the whole success criterion.
 4. Append the same `id`, `failure_type`, `priority`, `file`, and `log_hints` to `catalog.yaml` under `skills`. `log_hints` must be substrings from the real failure log.
 5. Do not invent field names. If you need a new key, update the field reference in this file first.
 
-**Revise a repair skill:** keep `id` if you only tighten `when` / `then` / `do_not` / `validate`. If two skills start overlapping, change `priority` so the more specific one runs first.
+**Revise a repair skill:** keep `id` if you only tighten `when` / `then` / `do_not` / `validate`. If two skills set the same scalar field, give the more specific one the lower `priority` so its value wins when both match.
 
 **Delete a repair skill:** remove the YAML file and its `catalog.yaml` row together.
 
@@ -151,7 +151,7 @@ Do not add keys that are not listed here without editing this section first.
 | `id`           | string   | Same as the skill file `id`. Unique in this skill.  |
 | `file`         | string   | Path to the YAML, relative to this directory.       |
 | `failure_type` | enum     | `QEMU_BOOT`, `QEMU_SSH`, or `QEMU_DEVICE`.          |
-| `priority`     | int      | Lower runs first among matches of the same type.    |
+| `priority`     | int      | Merge order when several skills match. Lower is applied first. It does not defer the others to a later boot. |
 | `log_hints`    | string[] | Substrings for first-pass log filtering.            |
 
 `id`, `failure_type`, and `priority` must be identical in `skills` and in the repair YAML.
@@ -243,7 +243,7 @@ Patch applied to the current QEMU machine configuration, in written order.
 | `if_still_fail_large_vmlinux`                                                  | Same, when a large KASAN kernel still panics in shadow setup                                                   |
 | `if_config` / `if_config_not`                                                  | Branch on downstream `.config`. `then_also` appends cmdline tokens; `then_do_not` forbids writing those tokens |
 | `rebuild.set_builtin`                                                          | Enable each listed `CONFIG_X=y` and rebuild. Last resort when QEMU cannot use a driver that is already `=y`.   |
-| `also_consider`                                                                | Another skill `id` to evaluate next; not applied automatically                                                 |
+| `also_consider`                                                                | Another skill `id` to include in the same boot when its own `when` matches                                    |
 | `harness.retry_hostfwd` / `harness.use_high_port` / `harness.clean_stale_qemu` | Host-side SSH port forwarding; not guest kernel settings                                                       |
 | `if_permission_denied`                                                         | Action when the host cannot bind a forwarding port                                                             |
 

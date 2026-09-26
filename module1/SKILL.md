@@ -107,32 +107,36 @@ The error context is always the same three things: `failure_type_hint`, the
 2. Load each candidate repair YAML and **check `when` first** (its predicates are
    over Kconfig and the current machine state, never over a distro name), then
    check `do_not`. Apply a repair only when it matches.
-3. Apply the repair's `then` to a **copy** of the **most recent**
+3. Apply **every** matching repair's `then` to one **copy** of the **most recent**
    `attempt-NN/runner_config.json` (change the NIC, change `root=`, add
-   `systemd.mask=`, raise memory, …). Save that copy as `repair-<id>.json`
-   outside `qemu/`, then start another attempt with it. `qemu_run.py` moves
-   that file into the new `qemu/attempt-NN/` and deletes the path you passed.
-   Do not leave `repair-*.json` next to `qemu/` or next to the attempt directories:
+   `systemd.mask=`, raise memory, …). Walk them in ascending `priority`.
+   `cmdline.ensure` tokens accumulate. If two skills set the same scalar field
+   to different values, keep the lower `priority` number. Save that one copy as
+   `repair-<id>+<id>.json` outside `qemu/`, then start **one** attempt with it.
+   `qemu_run.py` moves that file into the new `qemu/attempt-NN/` and deletes the
+   path you passed. Do not leave `repair-*.json` next to `qemu/` or next to the
+   attempt directories, and do not spend one boot per skill:
 
    ```text
-   python3 qemu_run.py --distro <distro> --bug-id <bug-id> --config /absolute/path/repair-<id>.json
+   python3 qemu_run.py --distro <distro> --bug-id <bug-id> --config /absolute/path/repair-<id>+<id>.json
    ```
 
-4. If a repair's `then` is `rebuild.set_builtin` (the device the current QEMU
-   attaches is not `=y` in the `.config` and has no built-in alternative), rebuild
-   first, then boot again:
+4. If any applied `then` contains `rebuild.set_builtin`, enable every listed
+   symbol on the existing `.config`, rebuild **once**, then boot that same
+   combined machine:
 
    ```text
    python3 compile.py --distro <distro> --bug-id <bug-id> --set-builtin <SYM>
-   python3 qemu_run.py --distro <distro> --bug-id <bug-id>
+   python3 qemu_run.py --distro <distro> --bug-id <bug-id> --config /absolute/path/repair-<id>+<id>.json
    ```
 
-5. Change one thing per attempt and start one attempt at a time, in `priority`
-   order; a repair counts as successful only when every `validate` item holds. If
-   nothing matches, explore the same way the repairs do: change the QEMU hardware
-   or cmdline first, and rebuild to force `=y` only for the device the current
-   QEMU already attaches. Once a fix validates, fold the new strategy back into
-   `references/qemu-boot-exp`, filed under its `failure_type`.
+5. One failed boot, one next attempt: every skill that matched is already on
+   that attempt. Do not hold matches back for later boots. A repair counts as
+   successful only when SSH is ready. If nothing matches, explore the same way
+   the repairs do: change the QEMU hardware or cmdline first, and rebuild to
+   force `=y` only for the device the current QEMU already attaches. Once a fix
+   validates, fold the new strategy back into `references/qemu-boot-exp`, filed
+   under its `failure_type`.
 
 ### 5. Stopping conditions
 
