@@ -517,17 +517,20 @@ def ledger_success(spec: Spec) -> str:
 
 
 def finish_from_ledger(spec: Spec, started: float, board: LiveBoard, note: str, ok_process: bool) -> BugResult:
+    """ok is a repaired PoC (ledger TRUE). FALSE and a crashed agent are fail."""
     success = ledger_success(spec)
-    if stop_event.is_set():
-        result = BugResult(spec, "interrupted", time.time() - started, "interrupted", success)
-    elif ok_process and success in ("TRUE", "FALSE"):
+    if success == "TRUE":
         result = BugResult(spec, "ok", time.time() - started, note or success, success)
+    elif success == "FALSE":
+        result = BugResult(spec, "fail", time.time() - started, note or success, success)
+    elif stop_event.is_set():
+        result = BugResult(spec, "interrupted", time.time() - started, "interrupted", success)
     else:
         result = BugResult(
             spec,
             "error",
             time.time() - started,
-            note or "agent finished without a ledger row",
+            note or ("agent failed before a ledger row" if not ok_process else "agent finished without a ledger row"),
             success,
         )
     board.finish_bug(result)

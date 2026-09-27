@@ -27,6 +27,14 @@ then:
   disable:
     - DEBUG_INFO_BTF
     - DEBUG_INFO_BTF_MODULES
+    # Ubuntu's .config points SYSTEM_TRUSTED_KEYS / SYSTEM_REVOCATION_KEYS at
+    # debian/canonical-certs.pem and debian/canonical-revoked-certs.pem. Those
+    # are *generated* by debian/rules from debian/certs/*.pem; they are not in
+    # the git tag, so a direct `make bzImage vmlinux` cannot build them
+    # ("No rule to make target 'debian/canonical-certs.pem'"). Force the string
+    # options empty instead of adding key material to the tree.
+    - SYSTEM_TRUSTED_KEYS
+    - SYSTEM_REVOCATION_KEYS
   skip_if: built
 do_not:
   - Do not replace the tree's .config; reuse the distro default it already carries.
