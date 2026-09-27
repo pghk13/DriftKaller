@@ -7,7 +7,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.13.12"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "e53fc232a65f7488ab75d03a5b95f06aaada7262"
@@ -104,7 +104,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.14.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "94824ac9a8aaf2fb3c54b4bdde842db80ffa555d"
@@ -227,7 +227,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.16.12"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "44acc46d182ff36d40cea69db3875440fab72ba5"
@@ -240,7 +240,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.13.12"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "34bb50c42335b9316cbdb9506c2c4126a66a52ee"
@@ -295,7 +295,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.17.13"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "4e9077638301816a7d73fa1e1b4c1db4a7e3b59c"
@@ -351,7 +351,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.17.13"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "23d22f2f71768034d6ef86168213843fc49bf550"
@@ -423,7 +423,7 @@
       },
       "suse": {
         "arch": "arm64",
-        "target_tag": "v6.17.13"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "738d5a51864ed8d7a68600b8c0c63fe6fe5c4f20"
@@ -499,7 +499,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.18.50"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "08e136ebd193eae7d5eff4c66d576c4a2dabdc3f"
@@ -525,7 +525,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.17.13"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "3637d34b35b287ab830e66048841ace404382b67"
@@ -576,7 +576,7 @@
       },
       "suse": {
         "arch": "arm64",
-        "target_tag": "v6.14.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "0405d4b63d082861f4eaff9d39c78ee9dc34f845"
@@ -597,7 +597,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.14.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "fdf480da5837c23b146c4743c18de97202fcab37"
@@ -690,7 +690,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.12.109"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "35f56c554eb1b56b77b3cf197a6b00922d49033d"
@@ -741,7 +741,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.14.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "bb5e07cb927724e0b47be371fa081141cfb14414"
@@ -762,7 +762,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.18.50"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "826af7fa62e347464b1b4e0ba2fe19a92438084f"
@@ -864,7 +864,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.14.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "a406aff8c05115119127c962cbbbbd202e1973ef"
@@ -885,7 +885,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.14.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "5df5dafc171b90d0b8d51547a82657cd5a1986c7"
@@ -927,7 +927,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.13.12"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "0c0214df28f0dba8de084cb4dedc0c459dfbc083"
@@ -995,7 +995,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.12.109"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "04317f4eb2aad312ad85c1a17ad81fe75f1f9bc7"
@@ -1037,7 +1037,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.12.109"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "265e98f72bac6c41a4492d3e30a8e5fd22fe0779"
@@ -1109,7 +1109,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.12.109"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "f10593ad9bc36921f623361c9e3dd96bd52d85ee"
@@ -1143,7 +1143,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.15.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "0d0777ccaa2d46609d05b66ba0096802a2746193"
@@ -1220,7 +1220,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.15.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "d13a3824bfd2b4774b671a75cf766a16637a0e67"
@@ -1267,7 +1267,7 @@
       },
       "suse": {
         "arch": "arm64",
-        "target_tag": "v6.17.13"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "fe7a283b39160153b6d1bd7f61b0a9d5d44987a8"
@@ -1280,7 +1280,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.17.13"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "4b1270902609ef0d935ed2faa2ea6d122bd148f5"
@@ -1310,7 +1310,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.12.109"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "985ebec4ab0a28bb5910c3b1481a40fbf7f9e61d"
@@ -1331,7 +1331,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.17.13"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "2d8636119b92970ba135c3c4da87d24dbfdeb8ca"
@@ -1344,7 +1344,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.12.109"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "7e20434cbca814cb91a0a261ca0106815ef48e5f"
@@ -1404,7 +1404,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.19.14"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "44b9553c3dd043f14903d8ae5d4e7a9797c6d92e"
@@ -1494,7 +1494,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.15.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "9126d2754c5e5d1818765811a10af0a14cf1fa0a"
@@ -1507,7 +1507,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.18.50"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "390ac56cf0f687de53695648bc6f2259a7eae429"
@@ -1520,7 +1520,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.12.109"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "2e8a12b82c40466204a832cf1a3ae9e9080710dc"
@@ -1546,7 +1546,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.16.12"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "3d71b8b9abae68f6dfc434f779e1139370fbe891"
@@ -1716,7 +1716,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.17.13"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "05a1fc5efdd8560f34a3af39c9cf1e1526cc3ddf"
@@ -1780,7 +1780,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.16.12"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "af0db3c1f898144846d4c172531a199bb3ca375d"
@@ -1878,7 +1878,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.12.109"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "5f3fd772d152229d94602bca243fbb658068a597"
@@ -1916,7 +1916,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.12.109"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "fb6f20ecb121cef4d7946f834a6ee867c4e21b4a"
@@ -1976,7 +1976,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.15.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "34a500caf48c47d5171f4aa1f237da39b07c6157"
@@ -1997,7 +1997,7 @@
       },
       "suse": {
         "arch": "arm64",
-        "target_tag": "v6.15.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "a0075accbf0d76c2dad1ad3993d2e944505d99a0"
@@ -2065,7 +2065,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.18.50"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "d7ff61e6f3ef856da82bb90cbd0391839a8917a4"
@@ -2163,7 +2163,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.13.12"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "f7c848431632598ff9bce57a659db6af60d75b39"
@@ -2184,7 +2184,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "v6.15.11"
+        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "e6ed54e86aae9e4f7286ce8d5c73780f91b48d1c"
