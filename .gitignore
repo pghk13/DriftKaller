@@ -4,6 +4,13 @@
 # prepared them. A committed symlink would point at a path the next machine
 # does not have.
 dataset/ubuntu
+
+# Local splits of dataset/dataset.json. The full file stays tracked.
+dataset/dataset.json.all
+dataset/dataset.json.debian
+dataset/dataset.json.fedora
+dataset/dataset.json.suse
+dataset/dataset.json.ubuntu
 dataset/debian
 dataset/fedora
 dataset/suse
