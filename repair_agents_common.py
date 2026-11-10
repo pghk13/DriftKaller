@@ -2,7 +2,7 @@
 """Shared parallel repair orchestrator for Codex and Claude Code.
 
 Each bug is checked out before the agent starts. The agent compiles and boots
-the kernel, then repairs the PoC. --timeout (default 2 hours) covers that
+the kernel, then repairs the PoC. --timeout (default 90 minutes) covers that
 whole agent run. There is no max_turns cap.
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ import csv
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -24,7 +25,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_TIMEOUT = 2 * 60 * 60
+DEFAULT_TIMEOUT = 90 * 60
 DISTROS = ("ubuntu", "debian", "fedora", "suse")
 BUG_ID_RE = re.compile(r"^[0-9a-f]{20}$")
 
@@ -269,7 +270,31 @@ def budget_phrase(seconds: int) -> str:
         hours = seconds // 3600
         unit = "hour" if hours == 1 else "hours"
         return f"{hours} {unit}"
+    if seconds > 0 and seconds % 60 == 0:
+        minutes = seconds // 60
+        unit = "minute" if minutes == 1 else "minutes"
+        return f"{minutes} {unit}"
     return f"{seconds} seconds"
+
+
+# Constraints that stay in force for the whole session, including the closing turn.
+# Per-bug facts (id, tree, budget, ledger command) stay in build_prompt.
+# The procedure stays in module2/SKILL.md and module2/references/repair.md.
+AGENT_RULES = """\
+Other repairs are running on this same machine. These rules apply for the whole session, including the final ledger turn.
+
+Do not run pkill, killall, kill -1, or kill a PID you did not start in this session. `pkill python3` and `killall qemu-system-x86_64` abort every repair, including this one. Stop only a QEMU whose command line contains this bug-id.
+
+Do not modify dataset/images, including the rootfs disks and SSH private keys. They are shared.
+
+Write only under module2/runs/<distro>/<bug-id>/ and, through compile.py or qemu_run.py, module1/runs/<distro>/<bug-id>/. Do not create files in the repository root, under /tmp to copy back, or beside qemu/. No hand-written init, initrd, cpio, or busybox tree. A boot repair is a catalog YAML passed to qemu_run.py --config. The only initrd is boot-dev.cpio inside that attempt directory.
+
+Do not instrument the kernel. Do not edit kernel source or .config yourself. A rebuild belongs to Module 1, and only after a console.log shows the vulnerable path's module or config is missing.
+
+TRUE only when this bug's downstream console.log prints a KASAN title for the same bug as report.reference, or clearly the same kind of bug. The call stack should be broadly similar; it does not have to match frame for frame. No KASAN title is FALSE. On TRUE, write success.json and do not copy files into repro/. The orchestrator copies the bundle after it sees a KASAN title in that console.log.
+
+Do not record FALSE until the orchestrator says the time budget is spent, unless STRUCTURAL_IMPOSSIBLE applies: at least 10 C versions, and the logs and .config prove userspace cannot build the state. Do not stop after one or two versions unless that KASAN title is already there.
+"""
 
 
 def build_prompt(spec: Spec, timeout: int) -> str:
@@ -279,32 +304,24 @@ def build_prompt(spec: Spec, timeout: int) -> str:
     phrase = budget_phrase(timeout)
     return (
         f"Repair bug-id {spec.bug_id} on distro {spec.distro}.\n\n"
-        f"You have {phrase}. Module 1 compile and boot are inside this budget.\n"
-        f"Read {skill} and {repair} first. Handle only this bug and this distro.\n"
+        f"You have {phrase}. Module 1 compile and boot are inside this budget. "
+        "A later compile.py --set-builtin rebuild stays inside it too.\n"
+        f"Read {skill} and {repair} first, and follow them. Handle only this bug and this distro.\n"
         f"The downstream tree is already at {tree} "
         f"(tag {spec.tag}, arch {spec.arch}). Do not run module0/checkout.sh again.\n"
         "If Module 1 has not already booted this kernel to SSH, compile it with "
         "module1/tools/compile.py and boot it with module1/tools/qemu_run.py before any PoC run.\n"
         f"The upstream fix patch is dataset/assets/{spec.bug_id}/inputs/fix.diff. Use that file.\n"
-        "Run the original repro before any rebuild. "
-        "Ask Module 1 to rebuild only after console.log shows the vulnerable path's module or config is missing. "
-        "That later rebuild may use compile.py --set-builtin and stays inside this budget.\n"
-        "Do not instrument the kernel. Do not edit kernel source or .config yourself.\n"
-        "Write only under module2/runs/<distro>/<bug-id>/ and, via compile.py or "
-        "qemu_run.py, module1/runs/<distro>/<bug-id>/. Do not create files in the "
-        "repo root or beside qemu/. No hand-written init, initrd, cpio, or busybox "
-        "tree. A boot repair is a catalog YAML passed to qemu_run.py --config; "
-        "the tool stores it in qemu/attempt-NN/. The only initrd is boot-dev.cpio "
-        "inside that attempt directory.\n"
-        "Write module2/runs/"
-        f"{spec.distro}/{spec.bug_id}/summary.md in English when you stop. "
-        "On success, name the PoC path and run-id, then upsert TRUE.\n"
-        "STRUCTURAL_IMPOSSIBLE still requires at least 10 C versions, and only when the logs and .config prove it. "
-        "Do not stop after one or two versions unless the crash is already there.\n"
-        f"If {phrase} runs out and there is still no downstream crash, "
-        f"write: Did not succeed within {phrase}. "
-        "Then upsert FALSE.\n"
-        "Do not write FALSE before the time is spent, unless STRUCTURAL_IMPOSSIBLE applies.\n"
+        "Run the original repro before any rebuild.\n"
+        "When you stop, write module2/runs/"
+        f"{spec.distro}/{spec.bug_id}/summary.md in English.\n"
+        "On TRUE, also write module2/runs/"
+        f"{spec.distro}/{spec.bug_id}/success.json as "
+        '{"run_id":"<run-id>","poc":"<poc path relative to the bug directory>"}. '
+        "That run-id directory must already contain console.log.\n"
+        f"If the budget runs out with no KASAN title, summary.md must say why this migration failed "
+        f"and include: Did not succeed within {phrase}.\n"
+        "Then upsert the ledger:\n"
         "python3 module2/repair_ledger.py upsert "
         f"--distro {spec.distro} --bug {spec.bug_id} --success TRUE|FALSE\n"
     )
@@ -313,12 +330,14 @@ def build_prompt(spec: Spec, timeout: int) -> str:
 def closing_prompt(spec: Spec, timeout: int) -> str:
     phrase = budget_phrase(timeout)
     return (
-        f"The {phrase} repair budget is spent for bug-id {spec.bug_id} on {spec.distro}, "
-        "and the ledger is not TRUE.\n"
+        f"The orchestrator is ending the budget: {phrase} is spent for bug-id {spec.bug_id} "
+        f"on {spec.distro}, and the ledger is not TRUE.\n"
         "Do not compile, boot, or try another PoC.\n"
         "Write module2/runs/"
-        f"{spec.distro}/{spec.bug_id}/summary.md in English with this sentence: "
-        f"Did not succeed within {phrase}.\n"
+        f"{spec.distro}/{spec.bug_id}/summary.md in English. Include this sentence: "
+        f"Did not succeed within {phrase}. "
+        "Also write why the migration failed: what the last console.log showed, and why the "
+        "upstream KASAN path was not reproduced.\n"
         "Then upsert FALSE:\n"
         "python3 module2/repair_ledger.py upsert "
         f"--distro {spec.distro} --bug {spec.bug_id} --success FALSE\n"
@@ -369,7 +388,7 @@ def parse_args(argv: Optional[List[str]], description: str) -> argparse.Namespac
         "--timeout",
         type=int,
         default=DEFAULT_TIMEOUT,
-        help="agent seconds, including compile and boot (default 7200). 0 means no limit",
+        help="agent seconds, including compile and boot (default 5400, 90 minutes). 0 means no limit",
     )
     p.add_argument("--model", default=os.environ.get("AGENT_MODEL") or "")
     p.add_argument("--log-dir", type=Path, default=None)
@@ -511,15 +530,215 @@ def prepare_and_check(spec: Spec, args: argparse.Namespace, board: LiveBoard, in
     board.update(spec.key, phase="agent", tool="agent")
 
 
+_RUN_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
+_KASAN_RE = re.compile(r"KASAN:", re.IGNORECASE)
+
+
+def append_trajectory(path: Path, record: dict) -> None:
+    """Append one JSON object and flush it. A crash keeps the lines already written."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps({"ts": time.time(), **record}, ensure_ascii=False, default=str) + "\n"
+    fd = os.open(path, os.O_APPEND | os.O_CREAT | os.O_WRONLY, 0o644)
+    try:
+        os.write(fd, line.encode("utf-8"))
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def jsonable(obj, depth: int = 0):
+    """Best-effort conversion for SDK events that are not plain JSON."""
+    if depth > 6:
+        return str(obj)[:2000]
+    if obj is None or isinstance(obj, (str, int, float, bool)):
+        return obj
+    if isinstance(obj, dict):
+        return {str(key): jsonable(value, depth + 1) for key, value in list(obj.items())[:40]}
+    if isinstance(obj, (list, tuple)):
+        return [jsonable(value, depth + 1) for value in list(obj)[:40]]
+    dump = getattr(obj, "model_dump", None)
+    if callable(dump):
+        try:
+            return jsonable(dump(), depth + 1)
+        except Exception:
+            pass
+    if hasattr(obj, "__dict__"):
+        raw = {key: value for key, value in vars(obj).items() if not str(key).startswith("_")}
+        return jsonable(raw, depth + 1)
+    return str(obj)[:2000]
+
+
+def _kasan_stack(text: str) -> str:
+    match = _KASAN_RE.search(text)
+    if match is None:
+        return ""
+    lines = text[match.start():].splitlines()
+    kept: list[str] = []
+    for line in lines[:80]:
+        if kept and not line.strip():
+            break
+        kept.append(line)
+    return "\n".join(kept).rstrip() + "\n"
+
+
+def _inside(root: Path, path: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+    except ValueError:
+        return False
+    return True
+
+
+def archive_success(spec: Spec) -> str:
+    """Copy the winning run into repro/ only when every check passes.
+
+    Returns a short note. On any mismatch, writes repro/NOT_COPIED.txt and
+    copies nothing else, so a wrong run is never presented as the bundle.
+    """
+    bug_dir = ROOT / "module2" / "runs" / spec.distro / spec.bug_id
+    repro = bug_dir / "repro"
+    claim = bug_dir / "success.json"
+
+    def refuse(reason: str) -> str:
+        repro.mkdir(parents=True, exist_ok=True)
+        for child in list(repro.iterdir()):
+            if child.name == "NOT_COPIED.txt":
+                continue
+            if child.is_file():
+                child.unlink()
+        (repro / "NOT_COPIED.txt").write_text(reason + "\n", encoding="utf-8")
+        return "repro not copied: " + reason
+
+    if not claim.is_file():
+        return refuse("success.json is missing")
+    try:
+        data = json.loads(claim.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return refuse("success.json is not JSON")
+    run_id = data.get("run_id") if isinstance(data, dict) else None
+    poc_rel = data.get("poc") if isinstance(data, dict) else None
+    if not isinstance(run_id, str) or not _RUN_ID_RE.match(run_id):
+        return refuse(f"run_id is not a single path segment: {run_id!r}")
+    if not isinstance(poc_rel, str) or poc_rel.startswith("/") or ".." in Path(poc_rel).parts:
+        return refuse(f"poc is not a relative path inside the bug directory: {poc_rel!r}")
+
+    run_dir = bug_dir / run_id
+    poc = bug_dir / poc_rel
+    config = ROOT / "dataset" / spec.distro / f"{spec.bug_id}_{spec.arch}" / ".config"
+    console = run_dir / "console.log"
+    argv = run_dir / "qemu-argv.txt"
+    boot = run_dir / "boot.json"
+    if not _inside(bug_dir, run_dir) or not _inside(bug_dir, poc):
+        return refuse("run_id or poc escapes the bug directory")
+    if not run_dir.is_dir():
+        return refuse(f"run directory does not exist: {run_id}")
+    missing = [str(path.relative_to(ROOT)) for path in (poc, config, console, argv, boot) if not path.is_file()]
+    if missing:
+        return refuse("missing " + ", ".join(missing))
+    console_text = console.read_text(encoding="utf-8", errors="replace")
+    stack = _kasan_stack(console_text)
+    if not stack:
+        return refuse(f"{console.relative_to(ROOT)} has no KASAN title")
+
+    if repro.exists():
+        shutil.rmtree(repro)
+    repro.mkdir()
+    shutil.copy2(poc, repro / poc.name)
+    shutil.copy2(config, repro / "config")
+    shutil.copy2(argv, repro / "qemu-argv.txt")
+    shutil.copy2(boot, repro / "boot.json")
+    shutil.copy2(console, repro / "console.log")
+    meta = run_dir / "meta.txt"
+    if meta.is_file():
+        shutil.copy2(meta, repro / "meta.txt")
+    (repro / "stack.txt").write_text(stack, encoding="utf-8")
+    (repro / "success.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return f"repro copied from {run_id}"
+
+
 def ledger_success(spec: Spec) -> str:
     row = ledger_rows(spec.distro).get(spec.bug_id) or {}
     return (row.get("adaptation_success") or "").strip().upper()
+
+
+def agent_deadline(started: float, timeout: int) -> Optional[float]:
+    return None if timeout <= 0 else started + timeout
+
+
+def should_close_ledger(spec: Spec) -> bool:
+    """The budget ran out and the agent has not recorded TRUE."""
+    return ledger_success(spec) != "TRUE" and not stop_event.is_set()
+
+
+def write_prose_log(path: Path, body: str) -> None:
+    """Best-effort transcript. The trajectory file is the durable record."""
+    if not body:
+        return
+    try:
+        path.write_text(body, encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _stopped_before_agent(spec: Spec, started: float, board: LiveBoard, note: str) -> BugResult:
+    result = BugResult(spec, "interrupted", time.time() - started, note)
+    board.finish_bug(result)
+    return result
+
+
+def run_one_agent(
+    index: int,
+    spec: Spec,
+    args: argparse.Namespace,
+    board: LiveBoard,
+    logs: Path,
+    agent: str,
+    drive: Callable[[Path, float], Tuple[str, bool]],
+) -> BugResult:
+    """Checkout, open the trajectory, then let drive() talk to one SDK.
+
+    drive(traj_path, started) returns (note, process_finished). Checkout
+    failures and a missing SDK return here, so the two runners cannot
+    disagree about those paths.
+    """
+    prep_started = time.time()
+    try:
+        prepare_and_check(spec, args, board, index)
+    except InterruptedError:
+        return _stopped_before_agent(spec, prep_started, board, "stopped before agent")
+    except Exception as exc:  # noqa: BLE001
+        result = BugResult(spec, "error", time.time() - prep_started, clip(str(exc), 200))
+        board.finish_bug(result)
+        return result
+    if stop_event.is_set():
+        return _stopped_before_agent(spec, prep_started, board, "stopped before agent")
+
+    started = time.time()
+    traj_path = logs / f"{spec.bug_id}.trajectory.jsonl"
+    append_trajectory(traj_path, {"kind": "start", "agent": agent, "bug_id": spec.bug_id})
+    try:
+        note, ok_process = drive(traj_path, started)
+    except ImportError as exc:
+        note = f"{agent} SDK is not installed ({exc})"
+        append_trajectory(traj_path, {"kind": "error", "text": note})
+        result = BugResult(spec, "error", time.time() - started, clip(note, 200))
+        board.finish_bug(result)
+        return result
+    except Exception as exc:  # noqa: BLE001
+        note = clip(str(exc), 200)
+        append_trajectory(traj_path, {"kind": "error", "text": note})
+        ok_process = False
+    else:
+        note = clip(note, 160)
+    return finish_from_ledger(spec, started, board, note, ok_process)
 
 
 def finish_from_ledger(spec: Spec, started: float, board: LiveBoard, note: str, ok_process: bool) -> BugResult:
     """ok is a repaired PoC (ledger TRUE). FALSE and a crashed agent are fail."""
     success = ledger_success(spec)
     if success == "TRUE":
+        archived = archive_success(spec)
+        note = f"{note} | {archived}".strip(" |") if note else archived
         result = BugResult(spec, "ok", time.time() - started, note or success, success)
     elif success == "FALSE":
         result = BugResult(spec, "fail", time.time() - started, note or success, success)

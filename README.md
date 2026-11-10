@@ -65,7 +65,7 @@ usage: run_repair_codex.py [-h] --distro {ubuntu,debian,fedora,suse}
                         ledger row; running: do not skip from the ledger;
                         never: run every bug that has a target_tag
   --limit LIMIT         only the first N bugs after skip
-  --timeout TIMEOUT     agent seconds, including compile and boot (default 7200). 0 means no limit
+  --timeout TIMEOUT     agent seconds, including compile and boot (default 5400, 90 minutes). 0 means no limit
   --model MODEL
   --log-dir LOG_DIR
   --dry-run
@@ -131,6 +131,6 @@ python3 module1/tools/qemu_run.py --distro DISTRO --bug-id BUG_ID
 
 ### Module 2：改编 PoC
 
-两个编排脚本先 checkout，然后启动 Agent。Agent 负责 `compile.py` 和 `qemu_run.py`。默认 `--timeout 7200`（2 小时），没有 `max_turns`。台账变成 TRUE 会提前停。时间用完还没崩，要写明没有在这段时间里成功，并记 FALSE。
+两个编排脚本先 checkout，然后启动 Agent。Agent 负责 `compile.py` 和 `qemu_run.py`。默认 `--timeout 5400`（90 分钟），没有 `max_turns`。台账变成 TRUE 会提前停。时间用完还没崩，要写明没有在这段时间里成功，并记 FALSE。
 
 还没有 `ssh_ready=true` 时，Agent 先编译再开机，然后跑原始 `repro.c`。只有这次 `console.log` 显示漏洞路径的模块或 config 缺失时，才让 Module 1 用 `--set-builtin` 重编。内核源码和 `.config` 只通过 Module 1 改。

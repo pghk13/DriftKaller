@@ -15,9 +15,9 @@ Usage
       [--writeup 30754ca335e6fb7e3092/summary.md]
 
   # How it succeeded or failed is not a CSV field. The per-bug summary.md
-  # names the PoC on success, or one short reason on failure. The time
+  # names the PoC on success, or why the migration failed. The time
   # budget belongs to the orchestrator outside this module; if that budget
-  # stops the bug, summary.md says it did not succeed within 2 hours.
+  # stops the bug, summary.md says it did not succeed within 90 minutes.
 
   # rebuild summary.md from summary.csv (no row change)
   repair_ledger.py render --distro ubuntu

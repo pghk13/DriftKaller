@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run Module 2 repair with one Claude Code agent per bug.
 
-Checks out the tree, then gives the agent --timeout seconds (default 2 hours)
+Checks out the tree, then gives the agent --timeout seconds (default 90 minutes)
 to compile, boot, and repair. No max_turns cap.
 
   python3 run_repair_claude.py dataset/dataset.json --distro ubuntu --jobs 2 --skip success --dry-run
@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import sys
 import time
 from pathlib import Path
 
@@ -22,11 +21,12 @@ def _consume(
     args: argparse.Namespace,
     board: common.LiveBoard,
     log_path: Path,
+    traj_path: Path,
     started: float,
 ) -> str:
     from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage, TextBlock, query
 
-    deadline = None if args.timeout <= 0 else started + args.timeout
+    deadline = common.agent_deadline(started, args.timeout)
     session_id: str | None = None
 
     async def _one(prompt: str, resume: str | None, *, watch_deadline: bool) -> str:
@@ -39,6 +39,11 @@ def _consume(
             allowed_tools=["Read", "Write", "Edit", "Bash", "Glob", "Grep"],
             model=args.model or None,
             max_turns=None,
+            system_prompt={
+                "type": "preset",
+                "preset": "claude_code",
+                "append": common.AGENT_RULES,
+            },
             **kwargs,
         )
         async for message in query(prompt=prompt, options=options):
@@ -46,6 +51,18 @@ def _consume(
                 raise TimeoutError(f"killed after {common.fmt_dur(args.timeout)}")
             if common.stop_event.is_set():
                 break
+            blocks = []
+            for block in getattr(message, "content", []) or []:
+                item = {"block": type(block).__name__}
+                for key in ("text", "name", "id", "input", "content", "is_error"):
+                    if hasattr(block, key):
+                        item[key] = common.jsonable(getattr(block, key))
+                blocks.append(item)
+            common.append_trajectory(traj_path, {
+                "kind": type(message).__name__,
+                "blocks": blocks,
+                "result": common.jsonable(getattr(message, "result", None)),
+            })
             if isinstance(message, AssistantMessage):
                 for block in getattr(message, "content", []) or []:
                     if isinstance(block, TextBlock):
@@ -67,11 +84,11 @@ def _consume(
             parts.append(await _one(common.build_prompt(spec, args.timeout), None, watch_deadline=True))
         except TimeoutError:
             timed_out = True
-        if timed_out and common.ledger_success(spec) != "TRUE" and not common.stop_event.is_set():
+        if timed_out and common.should_close_ledger(spec):
             board.update(spec.key, phase="ledger")
             parts.append(await _one(common.closing_prompt(spec, args.timeout), session_id, watch_deadline=False))
         body = "\n".join(parts)
-        log_path.write_text(body, encoding="utf-8")
+        common.write_prose_log(log_path, body)
         return body
 
     return asyncio.run(_go())
@@ -84,35 +101,12 @@ def run_one(
     board: common.LiveBoard,
     logs: Path,
 ) -> common.BugResult:
-    prep_started = time.time()
-    try:
-        common.prepare_and_check(spec, args, board, index)
-    except InterruptedError:
-        result = common.BugResult(spec, "interrupted", time.time() - prep_started, "stopped before agent")
-        board.finish_bug(result)
-        return result
-    except Exception as exc:  # noqa: BLE001
-        result = common.BugResult(spec, "error", time.time() - prep_started, common.clip(str(exc), 200))
-        board.finish_bug(result)
-        return result
-    if common.stop_event.is_set():
-        result = common.BugResult(spec, "interrupted", time.time() - prep_started, "stopped before agent")
-        board.finish_bug(result)
-        return result
-    started = time.time()
-
     log_path = logs / f"{spec.bug_id}.claude.log"
-    note = ""
-    ok_process = False
-    try:
-        text = _consume(spec, args, board, log_path, started)
-        note = common.clip(text, 160)
-        ok_process = True
-    except ImportError as exc:
-        note = f"claude-agent-sdk is not installed ({exc})"
-    except Exception as exc:  # noqa: BLE001
-        note = common.clip(str(exc), 200)
-    return common.finish_from_ledger(spec, started, board, note, ok_process)
+
+    def drive(traj_path: Path, started: float) -> tuple[str, bool]:
+        return _consume(spec, args, board, log_path, traj_path, started), True
+
+    return common.run_one_agent(index, spec, args, board, logs, "claude", drive)
 
 
 def main(argv: list[str] | None = None) -> int:

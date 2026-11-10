@@ -7,11 +7,11 @@ description: Adapt a syzbot C PoC so a downstream distro kernel crashes. Use whe
 
 **First action (before any QEMU):** Read `module2/references/repair.md`, then keep this file as the path and ledger contract.
 
-Goal: the downstream kernel crashes with the same or same-family title as `report.reference`. Evidence is only the upstream KASAN, `.config`, the C PoC, and execution-phase kernel logs. There is no diagnosis to load.
+Goal: the downstream kernel prints a KASAN report for the same bug as `report.reference`, or clearly the same kind of bug. The call stack should be broadly similar. It does not have to match frame for frame. A run with no KASAN title is not success. Evidence is only the upstream KASAN, `.config`, the C PoC, and execution-phase kernel logs. There is no diagnosis to load.
 
 Do not instrument the kernel. Do not edit kernel source or `.config`. A rebuild belongs to Module 1, and only after a run's `console.log` shows the vulnerable path's module or config is missing.
 
-This module does not choose the time budget. An orchestrator outside Module 2 checks out the tree, then starts the agent. The agent compiles and boots with Module 1 before the first PoC run. The default budget is 2 hours and includes that compile and boot. A later `--set-builtin` rebuild is inside it too. There is no `max_turns` cap and no cap on PoC versions. Keep going until the crash is there or the time runs out. Do not stop after one or two vN.
+This module does not choose the time budget. An orchestrator outside Module 2 checks out the tree, then starts the agent. The agent compiles and boots with Module 1 before the first PoC run. The default budget is 90 minutes and includes that compile and boot. A later `--set-builtin` rebuild is inside it too. There is no `max_turns` cap and no cap on PoC versions. Keep going until the crash is there or the time runs out. Do not stop after one or two vN.
 
 Refresh this module's ledger: `module2/runs/<distro>/summary.csv` and `module2/runs/<distro>/<bug-id>/summary.md`.
 
@@ -97,10 +97,10 @@ Columns:
 
 `bug_id,adaptation_success,writeup`
 
-- `adaptation_success`: `TRUE` / `FALSE`. TRUE only for the same title or the same-chain KASAN/UAF/OOB/Oops.
+- `adaptation_success`: `TRUE` / `FALSE`. TRUE only when `console.log` prints a KASAN title for the same bug, or clearly the same kind of bug, with a broadly similar stack. No KASAN title is FALSE.
 - `writeup`: `<bug-id>/summary.md`
 
-Do not put success or failure detail in the CSV. `summary.md` is short and in English: on success name the PoC; on failure one sentence. If the orchestrator stops because the time budget is spent, write that it did not succeed within 2 hours.
+Do not put success or failure detail in the CSV. `summary.md` is in English. On success, name the PoC and the run-id, and write `success.json` (`run_id`, `poc`) so the orchestrator can copy that run into `repro/`. On failure, explain why the migration failed. If the orchestrator stops because the time budget is spent, also write that it did not succeed within 90 minutes.
 
 The upsert command is in **Tools**. It takes an exclusive `flock` on `module2/runs/<distro>/.ledger.lock`, upserts only this `bug_id`, then re-renders `module2/runs/<distro>/summary.md` from the CSV.
 
@@ -111,16 +111,23 @@ Success:
 ```markdown
 # <bug-id>
 Success. PoC: `poc_modified.vN.c` (run-id).
+KASAN title: ...
+```
+
+Also write `success.json` next to this file:
+
+```json
+{"run_id": "vN", "poc": "poc_modified.vN.c"}
 ```
 
 Failure:
 
 ```markdown
 # <bug-id>
-Failed. One sentence.
+Failed. Why this migration did not reproduce the upstream KASAN.
 ```
 
-When the time budget is spent, write: Did not succeed within 2 hours.
+When the time budget is spent, also write: Did not succeed within 90 minutes.
 
 ## Workflow
 
@@ -130,7 +137,7 @@ When the time budget is spent, write: Did not succeed within 2 hours.
 - [ ] Read console.log
 - [ ] Only if that log shows the vulnerable path's module or config is missing, ask Module 1 to rebuild, then retest
 - [ ] Adapt one layer of C per vN; C-test each version
-- [ ] Stop on same/family crash (TRUE)
+- [ ] Stop on a KASAN title for the same or same-kind bug, with a broadly similar stack (TRUE)
 - [ ] Otherwise keep going until the time budget runs out
 - [ ] STRUCTURAL_IMPOSSIBLE only after ≥10 vN, and only when logs plus .config prove userspace cannot build the KASAN state
 - [ ] If the orchestrator stops because the time budget is spent, FALSE, and summary.md says it did not succeed within that time
@@ -140,12 +147,12 @@ When the time budget is spent, write: Did not succeed within 2 hours.
 1. **Run first.** Original C on the Module 1 kernel. Read `console.log` before any rebuild.
 2. **Rebuild only from the log.** A missing module or `=n` path is a Module 1 rebuild after that log, then another run. Do not recompile before the first test.
 3. **Edit C**, one change per version. Keep `notes/`.
-4. **Success:** console has the reference title or the same-family KASAN/UAF/OOB/Oops on the same call chain. `summary.md` names the PoC.
+4. **Success:** `console.log` has a KASAN title for the same bug, or clearly the same kind of bug. The stack is broadly similar, not necessarily identical. No KASAN title is not success. `summary.md` names the PoC and run-id. `success.json` points at that run. Do not copy files into `repro/`; the orchestrator does that after it checks the log.
 5. **No crash:** next C version. This module has no version cap. One or two misses are not a stop.
 6. **Entry still missing in the log:** if the original ioctl/GSO/race fails but the relevant config is still on, change the C entry (another syscall, rmmod, sysfs unbind).
 7. **FALSE** only when either:
    - after at least 10 vN, the logs and `.config` prove the state cannot be built (`STRUCTURAL_IMPOSSIBLE`; `PREEMPT_VOLUNTARY` alone is not enough), or
-   - the orchestrator stops the agent because the time budget is spent. Record that in `summary.md` as: Did not succeed within 2 hours.
+   - the orchestrator stops the agent because the time budget is spent. `summary.md` explains why it failed and includes: Did not succeed within 90 minutes.
 
 ## Do not
 
