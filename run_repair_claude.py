@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import time
+import uuid
 from pathlib import Path
 
 import repair_agents_common as common
@@ -27,12 +28,11 @@ def _consume(
     from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage, TextBlock, query
 
     deadline = common.agent_deadline(started, args.timeout)
-    session_id: str | None = None
+    session_id = str(uuid.uuid4())
+    session_path = _session_file(session_id)
 
     async def _one(prompt: str, resume: str | None, *, watch_deadline: bool) -> str:
-        nonlocal session_id
         chunks: list[str] = []
-        kwargs = {"resume": resume} if resume else {}
         options = ClaudeAgentOptions(
             cwd=common.ROOT,
             permission_mode="bypassPermissions",
@@ -44,25 +44,14 @@ def _consume(
                 "preset": "claude_code",
                 "append": common.AGENT_RULES,
             },
-            **kwargs,
+            resume=resume,
+            session_id=None if resume else session_id,
         )
         async for message in query(prompt=prompt, options=options):
             if watch_deadline and deadline is not None and time.time() > deadline:
                 raise TimeoutError(f"killed after {common.fmt_dur(args.timeout)}")
             if common.stop_event.is_set():
                 break
-            blocks = []
-            for block in getattr(message, "content", []) or []:
-                item = {"block": type(block).__name__}
-                for key in ("text", "name", "id", "input", "content", "is_error"):
-                    if hasattr(block, key):
-                        item[key] = common.jsonable(getattr(block, key))
-                blocks.append(item)
-            common.append_trajectory(traj_path, {
-                "kind": type(message).__name__,
-                "blocks": blocks,
-                "result": common.jsonable(getattr(message, "result", None)),
-            })
             if isinstance(message, AssistantMessage):
                 for block in getattr(message, "content", []) or []:
                     if isinstance(block, TextBlock):
@@ -71,10 +60,8 @@ def _consume(
                     name = getattr(block, "name", None)
                     if name:
                         board.update(spec.key, phase="repair", tool=str(name))
-            elif isinstance(message, ResultMessage):
-                session_id = getattr(message, "session_id", None) or session_id
-                if getattr(message, "result", None):
-                    chunks.append(str(message.result))
+            elif isinstance(message, ResultMessage) and getattr(message, "result", None):
+                chunks.append(str(message.result))
         return "\n".join(chunks)
 
     async def _go() -> str:
@@ -91,7 +78,27 @@ def _consume(
         common.write_prose_log(log_path, body)
         return body
 
-    return asyncio.run(_go())
+    try:
+        return asyncio.run(_go())
+    finally:
+        common.copy_trajectory(Path(session_path), traj_path)
+
+
+def _session_file(session_id: str) -> str:
+    """Official Claude Code transcript: ~/.claude/projects/<cwd>/<session-id>.jsonl.
+
+    The directory name is the cwd with every non-alphanumeric character
+    replaced by a hyphen, which is how the CLI names project folders.
+    """
+    import os
+    import re
+    import unicodedata
+
+    config = os.environ.get("CLAUDE_CONFIG_DIR")
+    home = Path(config) if config else Path.home() / ".claude"
+    cwd = unicodedata.normalize("NFC", os.path.realpath(common.ROOT))
+    name = re.sub(r"[^a-zA-Z0-9]", "-", cwd)
+    return str(home / "projects" / name / f"{session_id}.jsonl")
 
 
 def run_one(

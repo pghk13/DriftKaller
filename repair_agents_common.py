@@ -537,38 +537,14 @@ _RUN_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 _KASAN_RE = re.compile(r"KASAN:", re.IGNORECASE)
 
 
-def append_trajectory(path: Path, record: dict) -> None:
-    """Append one JSON object and flush it. A crash keeps the lines already written."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    line = json.dumps({"ts": time.time(), **record}, ensure_ascii=False, default=str) + "\n"
-    fd = os.open(path, os.O_APPEND | os.O_CREAT | os.O_WRONLY, 0o644)
-    try:
-        os.write(fd, line.encode("utf-8"))
-        os.fsync(fd)
-    finally:
-        os.close(fd)
-
-
-def jsonable(obj, depth: int = 0):
-    """Best-effort conversion for SDK events that are not plain JSON."""
-    if depth > 6:
-        return str(obj)[:2000]
-    if obj is None or isinstance(obj, (str, int, float, bool)):
-        return obj
-    if isinstance(obj, dict):
-        return {str(key): jsonable(value, depth + 1) for key, value in list(obj.items())[:40]}
-    if isinstance(obj, (list, tuple)):
-        return [jsonable(value, depth + 1) for value in list(obj)[:40]]
-    dump = getattr(obj, "model_dump", None)
-    if callable(dump):
-        try:
-            return jsonable(dump(), depth + 1)
-        except Exception:
-            pass
-    if hasattr(obj, "__dict__"):
-        raw = {key: value for key, value in vars(obj).items() if not str(key).startswith("_")}
-        return jsonable(raw, depth + 1)
-    return str(obj)[:2000]
+def copy_trajectory(src: Path | None, dest: Path) -> None:
+    """Copy the agent's own session file into the run directory."""
+    if src is None or not src.is_file() or src.stat().st_size == 0:
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".tmp")
+    shutil.copyfile(src, tmp)
+    os.replace(tmp, dest)
 
 
 def _kasan_stack(text: str) -> str:
@@ -698,9 +674,10 @@ def run_one_agent(
     agent: str,
     drive: Callable[[Path, float], Tuple[str, bool]],
 ) -> BugResult:
-    """Checkout, open the trajectory, then let drive() talk to one SDK.
+    """Checkout, then let drive() talk to one SDK.
 
-    drive(traj_path, started) returns (note, process_finished). Checkout
+    drive(traj_path, started) returns (note, process_finished). The trajectory
+    file is a copy of that SDK's own session, written by drive(). Checkout
     failures and a missing SDK return here, so the two runners cannot
     disagree about those paths.
     """
@@ -718,18 +695,15 @@ def run_one_agent(
 
     started = time.time()
     traj_path = logs / f"{spec.bug_id}.trajectory.jsonl"
-    append_trajectory(traj_path, {"kind": "start", "agent": agent, "bug_id": spec.bug_id})
     try:
         note, ok_process = drive(traj_path, started)
     except ImportError as exc:
         note = f"{agent} SDK is not installed ({exc})"
-        append_trajectory(traj_path, {"kind": "error", "text": note})
         result = BugResult(spec, "error", time.time() - started, clip(note, 200))
         board.finish_bug(result)
         return result
     except Exception as exc:  # noqa: BLE001
         note = clip(str(exc), 200)
-        append_trajectory(traj_path, {"kind": "error", "text": note})
         ok_process = False
     else:
         note = clip(note, 160)
