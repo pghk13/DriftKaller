@@ -25,14 +25,14 @@ def die(msg: str) -> None:
     raise SystemExit(1)
 
 
-def load_bugs() -> dict:
+def load_bugs(table: Path) -> dict:
     try:
-        data = json.loads(TABLE.read_text())
+        data = json.loads(table.read_text())
     except (OSError, json.JSONDecodeError) as exc:
-        die(f"cannot read {TABLE}: {exc}")
+        die(f"cannot read {table}: {exc}")
     bugs = data.get("bug_id") if isinstance(data, dict) else None
     if not isinstance(bugs, dict):
-        die(f"{TABLE} has no bug_id object")
+        die(f"{table} has no bug_id object")
     return bugs
 
 
@@ -62,6 +62,12 @@ def lookup(bugs: dict, distro: str, bug_id: str) -> tuple[str, str] | None:
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Print target_tag for a bug id and distro.")
+    ap.add_argument(
+        "--dataset",
+        type=Path,
+        default=TABLE,
+        help="bug table (default: dataset/dataset.json)",
+    )
     ap.add_argument("distro", nargs="?", help="ubuntu, debian, fedora, or suse")
     ap.add_argument("bug_id", nargs="?", help="20-hex bug id")
     args = ap.parse_args(argv)
@@ -79,7 +85,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    bugs = load_bugs()
+    bugs = load_bugs(args.dataset)
     if args.bug_id not in bugs:
         die(f"unknown bug_id {args.bug_id}")
     printed = 0

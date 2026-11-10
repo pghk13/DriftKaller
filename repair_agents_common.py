@@ -344,10 +344,13 @@ def closing_prompt(spec: Spec, timeout: int) -> str:
     )
 
 
-def checkout_tree(spec: Spec) -> None:
+def checkout_tree(spec: Spec, dataset: Optional[Path] = None) -> None:
     script = ROOT / "module0" / "checkout.sh"
+    cmd = ["bash", str(script), spec.distro, spec.bug_id]
+    if dataset is not None:
+        cmd.extend(["--dataset", str(dataset)])
     proc = subprocess.run(
-        ["bash", str(script), spec.distro, spec.bug_id],
+        cmd,
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -526,7 +529,7 @@ def prepare_and_check(spec: Spec, args: argparse.Namespace, board: LiveBoard, in
     if stop_event.is_set():
         raise InterruptedError("stopped before checkout")
     board.update(spec.key, phase="checkout")
-    checkout_tree(spec)
+    checkout_tree(spec, args.dataset)
     board.update(spec.key, phase="agent", tool="agent")
 
 

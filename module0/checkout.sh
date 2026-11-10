@@ -2,30 +2,38 @@
 # Checkout the target_tag recorded in dataset/dataset.json.
 # target_tag.py only looks the tag up. This script extracts it.
 #
-# ./checkout.sh <distro> <bug_id> [--force]
+# ./checkout.sh <distro> <bug_id> [--force] [--dataset dataset/dataset.json]
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 main() {
   force=0
-  local arg
+  dataset_file=""
   args=()
-  for arg in "$@"; do
-    case "$arg" in
-      --force) force=1 ;;
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --force) force=1; shift ;;
+      --dataset)
+        dataset_file=${2:-}
+        if [[ -z $dataset_file ]]; then
+          echo "--dataset needs a path" >&2
+          return 2
+        fi
+        shift 2
+        ;;
       -h|--help)
-        echo "usage: $0 [distro] <bug_id> [--force]"
+        echo "usage: $0 [distro] <bug_id> [--force] [--dataset FILE]"
         echo "distro: ubuntu debian fedora suse"
         exit 0
         ;;
-      -*) echo "unknown option: $arg" >&2; return 2 ;;
-      *) args+=("$arg") ;;
+      -*) echo "unknown option: $1" >&2; return 2 ;;
+      *) args+=("$1"); shift ;;
     esac
   done
 
   if [[ ${#args[@]} -lt 1 || ${#args[@]} -gt 2 ]]; then
-    echo "usage: $0 [distro] <bug_id> [--force]" >&2
+    echo "usage: $0 [distro] <bug_id> [--force] [--dataset FILE]" >&2
     exit 2
   fi
 
@@ -35,7 +43,11 @@ main() {
     return 2
   fi
   dataset=$(cd "$here/../dataset" && pwd) || return 1
-  if ! lines=$(python3 "$here/target_tag.py" "${args[@]}"); then
+  tag_args=()
+  if [[ -n $dataset_file ]]; then
+    tag_args+=(--dataset "$dataset_file")
+  fi
+  if ! lines=$(python3 "$here/target_tag.py" "${tag_args[@]}" "${args[@]}"); then
     exit 1
   fi
   while read -r distro arch tag; do
