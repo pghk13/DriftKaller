@@ -55,6 +55,58 @@ def finish(tree, arch, output):
                     'olddefconfig'], env=env, check=True)
 
 
+def _kconfig_fragments(config_dirs, relative_paths):
+    """Resolve KCONFIG paths the way gencontrol fills makeflags['KCONFIG']."""
+    found = []
+    for relative in relative_paths:
+        for directory in config_dirs:
+            path = Path(directory) / relative
+            if path.is_file():
+                found.append(path)
+    return found
+
+
+def _debian_config_v2(gen, arch, output):
+    """Debian config schema used when defines.toml replaced the old merger."""
+    from debian_linux.kconfig import KconfigFile
+
+    expected = {'amd64': 'x86', 'arm64': 'arm64'}[arch]
+    chosen = None
+    for kernelarch in gen.config.kernelarchs:
+        for debianarch in kernelarch.debianarchs:
+            if debianarch.name != arch:
+                continue
+            for featureset in debianarch.featuresets:
+                if featureset.name != 'none':
+                    continue
+                for flavour in featureset.flavours:
+                    if flavour.name == arch:
+                        chosen = flavour
+    if chosen is None:
+        raise ValueError(f'Debian {arch}: no none/{arch} flavour')
+    if chosen.name_kernelarch != expected:
+        raise ValueError(f'unexpected Debian kernel-arch: {chosen.name_kernelarch}')
+    fragments = _kconfig_fragments(gen.config_dirs, chosen.config)
+    relative = []
+    for path in chosen.config:
+        if any((Path(directory) / path).is_file() for directory in gen.config_dirs):
+            relative.append(Path(path).as_posix())
+    for required in ('config', f'{arch}/config'):
+        if required not in relative:
+            raise ValueError(f'missing required Debian config: {required}')
+    merged = KconfigFile()
+    for fragment in fragments:
+        with fragment.open() as stream:
+            merged.read(stream)
+    if chosen.build.enable_signed and not gen.disable_signed:
+        merged.set('MODULE_SIG', 'y')
+    localversion = '-' + chosen.name
+    if chosen.name_featureset != 'none':
+        localversion = '-' + chosen.name_featureset + localversion
+    merged.set('BUILD_SALT', json.dumps(gen.abiname + localversion))
+    output.write_text(str(merged))
+
+
 def debian_config(tree, arch, output):
     """Follow this release's gencontrol KCONFIG selection without packaging."""
     tree = Path(tree).resolve()
@@ -62,6 +114,9 @@ def debian_config(tree, arch, output):
     os.chdir(tree)
     sys.path.insert(0, str(tree / 'debian/lib/python'))
     gen = runpy.run_path(str(tree / 'debian/bin/gencontrol.py'))['Gencontrol']()
+    if not hasattr(gen.config, 'merge'):
+        _debian_config_v2(gen, arch, output)
+        return
     from debian_linux.kconfig import KconfigFile
 
     config = gen.config

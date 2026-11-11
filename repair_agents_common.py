@@ -534,7 +534,14 @@ def prepare_and_check(spec: Spec, args: argparse.Namespace, board: LiveBoard, in
 
 
 _RUN_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
-_KASAN_RE = re.compile(r"KASAN:", re.IGNORECASE)
+# Case-sensitive on purpose: boot prints "kasan: KernelAddressSanitizer initialized".
+_KASAN_TITLE_RE = re.compile(r"BUG: KASAN:|KASAN: (?!KernelAddressSanitizer)")
+_OOPS_HEADER_RE = re.compile(
+    r"general protection fault|BUG: unable to handle|Unable to handle kernel|"
+    r"kernel BUG at |Oops:"
+)
+_REPORT_END_RE = re.compile(r"---\[ end trace|={20,}")
+_REPORT_LINE_CAP = 400
 
 
 def copy_trajectory(src: Path | None, dest: Path) -> None:
@@ -548,16 +555,27 @@ def copy_trajectory(src: Path | None, dest: Path) -> None:
 
 
 def _kasan_stack(text: str) -> str:
-    match = _KASAN_RE.search(text)
-    if match is None:
+    """Return one KASAN report, from its title through the closing marker.
+
+    The boot line "kasan: KernelAddressSanitizer initialized" is not a report.
+    A report ends at "---[ end trace" or the closing "====" banner. The 80-line
+    cut dropped the rest of a long Call Trace.
+    """
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines) if _KASAN_TITLE_RE.search(line)), None)
+    if start is None:
         return ""
-    lines = text[match.start():].splitlines()
-    kept: list[str] = []
-    for line in lines[:80]:
-        if kept and not line.strip():
+    begin = start
+    if start > 0 and _OOPS_HEADER_RE.search(lines[start - 1]):
+        begin = start - 1
+    while begin > 0 and _REPORT_END_RE.search(lines[begin - 1]):
+        begin -= 1
+    end = min(len(lines), begin + _REPORT_LINE_CAP) - 1
+    for j in range(start + 1, min(len(lines), begin + _REPORT_LINE_CAP)):
+        if _REPORT_END_RE.search(lines[j]):
+            end = j
             break
-        kept.append(line)
-    return "\n".join(kept).rstrip() + "\n"
+    return "\n".join(lines[begin:end + 1]).rstrip() + "\n"
 
 
 def _inside(root: Path, path: Path) -> bool:
