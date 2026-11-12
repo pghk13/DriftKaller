@@ -1,8 +1,6 @@
 <div align="center">
 
-# 🐧 DriftKaller
-
-**Drift-Aware PoC Migration to Downstream Linux Kernels**
+# DriftKaller: Drift-Aware PoC Migration to Downstream Linux Kernels
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-green.svg)](https://www.python.org/)
 [![Linux](https://img.shields.io/badge/Platform-Linux-yellow.svg)](https://kernel.org/)
