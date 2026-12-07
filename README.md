@@ -7,7 +7,7 @@
 [![Linux](https://img.shields.io/badge/Platform-Linux-yellow.svg)](https://kernel.org/)
 [![Distributions](https://img.shields.io/badge/Distros-Ubuntu%20%C2%B7%20Debian%20%C2%B7%20Fedora%20%C2%B7%20SUSE-blue.svg)](#requirements)
 
-[Overview](#overview) · [Method](#method) · [Layout](#repository-layout) · [Setup](#requirements) · [Run](#run) · [Step-by-Step Modules](#step-by-step-modules) · [Outputs](#outputs)
+[Overview](#overview) · [Method](#method) · [Layout](#repository-layout) · [Setup](#requirements) · [Run](#run) · [Step-by-Step Modules](#step-by-step-modules) · [Outputs](#outputs) · [Citation](#citation)
 
 </div>
 
@@ -357,8 +357,21 @@ BUG=03d7b43290037d1f87ca DISTRO=ubuntu \
 | `module2/runs/<distro>/<bug-id>/trajectory_pool.json` | Boot adaptation Trajectory Pool $\mathcal{T} = \{\tau_1, \dots, \tau_n\}$ and `skill_evolution.json`. |
 | `module1/runs/<distro>/<bug-id>/compile.json` | Kernel compilation metadata and `poc_requirements.json` ($\mathcal{R}_{poc}, \mathcal{C}_{poc}$). |
 
-## 📄 Paper
+<a id="citation"></a>
 
-Kun Hu, Nan Yang, Yiheng Cao, Xin Hu, Fuhui Yang, Bihuan Chen, Susheng Wu, You Lu, Qicai Chen, Yiheng Huang, Zhuotong Zhou, and Wenyun Zhao. *DriftKaller: Drift-Aware PoC Migration to Downstream Linux Kernels.* `arXiv:2612.07666`, 2026. https://arxiv.org/pdf/2612.07666
+## 📝 Citation
 
-Chinese documentation is available in [README_CHN.md](README_CHN.md).
+If you find DriftKaller useful in your research, please consider citing our paper:
+
+```bibtex
+@article{hu2026driftkaller,
+  title         = {DriftKaller: Drift-Aware PoC Migration to Downstream Linux Kernels},
+  author        = {Hu, Kun and Yang, Nan and Cao, Yiheng and Hu, Xin and Yang, Fuhui and Chen, Bihuan and Wu, Susheng and Lu, You and Chen, Qicai and Huang, Yiheng and Zhou, Zhuotong and Zhao, Wenyun},
+  journal       = {arXiv preprint arXiv:2612.07666},
+  year          = {2026},
+  eprint        = {2612.07666},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url           = {https://arxiv.org/abs/2612.07666}
+}
+```
