@@ -13,6 +13,8 @@ initrd: tiny-boot-dev.cpio
 cmdline:
   - console=ttyAMA0
   - root=/dev/vda
+  - systemd.show_status=1
+  - systemd.log_target=console
 image:
   file: ../dataset/images/linux-arm64.img
   sshkey: ../dataset/images/linux-arm64.id_rsa

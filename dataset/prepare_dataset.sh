@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Clone the distro kernel histories used by Module 0.
+# Clone the bare upstream and downstream distro kernel git repositories.
 # Run from this directory. Each repo is ./<distro>/<distro>.git.
 # An existing bare repo is left in place.
 #

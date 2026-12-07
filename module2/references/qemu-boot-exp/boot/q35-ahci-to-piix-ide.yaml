@@ -1,0 +1,25 @@
+id: q35-ahci-to-piix-ide
+failure_type: QEMU_BOOT
+priority: 18
+when:
+  logs_any:
+    - "Unable to mount root fs"
+    - "VFS: Cannot open root device"
+    - "Waiting for root device"
+  config:
+    - not_builtin: SATA_AHCI
+    - any_builtin: [ATA_PIIX, ATA, IDE]
+  qemu:
+    - machine_contains: q35
+then:
+  vm.machine: pc
+  vm.block_device: ide
+  cmdline.set:
+    root: /dev/sda
+  extra_devices.remove:
+    - ioh3420
+    - intel-iommu
+do_not:
+  - Do not rebuild CONFIG_SATA_AHCI=y when pc/PIIX IDE is already available in the downstream kernel.
+validate:
+  - "VFS: Mounted root"

@@ -2,11 +2,12 @@
 
 # DriftKaller: Drift-Aware PoC Migration to Downstream Linux Kernels
 
+[![Paper](https://img.shields.io/badge/arXiv-2612.07666-b31b1b.svg)](https://arxiv.org/pdf/2612.07666)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-green.svg)](https://www.python.org/)
 [![Linux](https://img.shields.io/badge/Platform-Linux-yellow.svg)](https://kernel.org/)
 [![Distributions](https://img.shields.io/badge/Distros-Ubuntu%20%C2%B7%20Debian%20%C2%B7%20Fedora%20%C2%B7%20SUSE-blue.svg)](#requirements)
 
-[Overview](#overview) · [Method](#method) · [Layout](#repository-layout) · [Setup](#requirements) · [Run](#run) · [Modules](#how-a-run-proceeds)
+[Overview](#overview) · [Method](#method) · [Layout](#repository-layout) · [Setup](#requirements) · [Run](#run) · [Step-by-Step Modules](#step-by-step-modules) · [Outputs](#outputs)
 
 </div>
 
@@ -18,81 +19,116 @@
 
 ![Approach overview](fig/approach_overview.png)
 
-<p align="justify">Downstream kernels shipped by Linux distributions share upstream code and therefore inherit upstream vulnerabilities. Checking whether a vulnerability still triggers on a given distribution kernel is a proof-of-concept (PoC) migration problem: the upstream PoC has to be adapted, and so do the configuration options it depends on. Distribution customizations create two kinds of drift. <strong>Configuration option drift</strong> turns off options required to boot the guest or to reach the PoC's triggering path, so the guest never becomes ready or the vulnerable code stays unreachable. <strong>Code context drift</strong> changes the code around the vulnerability, so the upstream PoC no longer establishes the triggering conditions. Kernel-oriented tools each cover only part of one drift. General-purpose agents can attempt both, but they retry from scratch on every bug, without a record of earlier boot repairs or a comparison of upstream and downstream runtime state. DriftKaller is a multi-agent framework that handles both drifts in three stages: it enables the options a PoC needs before compilation, boots the downstream kernel in QEMU and keeps the repairs that worked, then localizes execution divergences and rewrites the PoC until the vulnerability triggers. On 335 migration pairs from Ubuntu, Fedora, SUSE, and Debian, DriftKaller migrates <strong>283</strong> pairs at a success rate of <strong>0.84</strong>, about <strong>1.3×</strong> the strongest baseline (0.64). Outside that set it confirms <strong>13</strong> previously unreported downstream impacts of known upstream vulnerabilities.</p>
+<p align="justify">Downstream kernels maintained by Linux distributions share upstream code, and therefore inherit upstream vulnerabilities. Verifying whether a given upstream vulnerability can be triggered on a specific downstream kernel requires proof-of-concept (PoC) migration, which in the kernel setting involves adapting not only the upstream PoC but also the configuration options it depends on. Distribution customizations create two kinds of drift. <strong>Configuration option drift</strong> disables options required for booting the kernel or initializing kernel resources (e.g., network interfaces) referenced by a PoC, preventing the guest from booting or leaving the vulnerable code unreachable. <strong>Code context drift</strong> alters the code surrounding the vulnerability, so that the upstream PoC can no longer establish the triggering conditions. DriftKaller is a three-module multi-agent framework that addresses both types of drift: (1) <strong>Module 1 (Configuration Options Adaptation)</strong> precomputes a global resource-to-config mapping, infers and enables the configuration options required by the candidate PoC, and compiles the downstream kernel; (2) <strong>Module 2 (QEMU Settings Adaptation)</strong> boots the compiled kernel in QEMU, iteratively diagnosing boot failures with a Refine Agent guided by a persistent Skill Bank and distilling validated repairs via a Skill Evolution Agent; and (3) <strong>Module 3 (Iterative Runtime State Driven PoC Migration)</strong> compares upstream and downstream <code>ftrace</code> execution paths, instruments critical branch variables with reversible <code>printk</code> probes to diagnose runtime state mismatches, and repairs the PoC with Syzlang guidance—looping back to Module 1 and Module 2 whenever new kernel resources are introduced.</p>
 
 ### 📊 Results at a glance
 
-| Success rate | Migrated pairs | vs. strongest baseline | Tokens per task | New impacts |
-| :---: | :---: | :---: | :---: | :---: |
-| **0.84** | **283 / 335** | **1.3×** | **7.74M** | **13** |
+| Success rate | Migrated pairs | vs. strongest baseline | Tokens per task | New impacts | Patch migration gain |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **0.91** | **327 / 361** | **1.5×** | **7.74M** | **42** | **+46.3%** |
 
-A pair counts as reproduced when the downstream crash type and crashing function match the upstream report. Each migration has a 90-minute budget. The published runs use the Claude Code SDK with DeepSeek-V4-Flash. Average token use is 7.74M per task, 38% below Codex (12.48M) and 47% below Claude Code (14.63M).
+A pair counts as reproduced when the downstream KASAN crash type and crashing function match the upstream report. Each migration has a 90-minute (`5400s`) budget. The published runs use the Claude Code SDK with `DeepSeek-V4-Flash`. Average token consumption is 7.74M per task, 38% fewer than Codex (12.48M) and 47% fewer than Claude Code (14.63M).
 
 | Distro | Pairs | DriftKaller | Claude Code | Codex | SyzBridge | SyzDirect |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ubuntu | 94 | **0.86 (81)** | 0.69 (65) | 0.64 (60) | 0.33 (31) | 0.074 (7) |
-| Fedora | 103 | **0.83 (86)** | 0.67 (69) | 0.68 (70) | 0.049 (5) | 0.078 (8) |
-| SUSE | 62 | **0.74 (46)** | 0.50 (31) | 0.47 (29) | 0.097 (6) | 0.048 (3) |
-| Debian | 76 | **0.92 (70)** | 0.66 (50) | 0.70 (53) | 0.092 (7) | 0.013 (1) |
-| Overall | 335 | **0.84 (283)** | 0.64 (215) | 0.63 (212) | 0.15 (49) | 0.06 (19) |
+| Ubuntu | 94 | **0.89 (84)** | 0.69 (65) | 0.64 (60) | 0.33 (31) | 0.07 (7) |
+| Fedora | 103 | **0.97 (100)** | 0.67 (69) | 0.68 (70) | 0.05 (5) | 0.08 (8) |
+| SUSE | 88 | **0.83 (73)** | 0.44 (39) | 0.39 (34) | 0.07 (6) | 0.03 (3) |
+| Debian | 76 | **0.92 (70)** | 0.66 (50) | 0.70 (53) | 0.09 (7) | 0.01 (1) |
+| Overall | 361 | **0.91 (327)** | 0.62 (223) | 0.60 (217) | 0.14 (49) | 0.05 (19) |
 
-DriftKaller succeeds on all 192 pairs that require configuration changes, all 152 pairs with code-context drift, and all 61 pairs that have both. Removing configuration-option adaptation, QEMU skill guidance, or runtime-state repair lowers the overall success rate to 0.27 (91), 0.68 (229), and 0.39 (131). With Grok 4.6 as the backbone, the success rate is 0.76 (254).
+DriftKaller succeeds on all 236 pairs exhibiting configuration option drift, all 196 pairs with code context drift, and all 105 pairs exhibiting both drifts. Removing Configuration Options Adaptation (`--no-m1`), QEMU Skill Bank guidance (`--no-m2-skills`), or Iterative Runtime State Driven PoC Migration (`--no-m3`) lowers overall success rate to 0.25 (91), 0.68 (245), and 0.36 (131), respectively. With Grok 4.6 as the backbone LLM, DriftKaller achieves 0.81 (291).
 
 <a id="method"></a>
 
 ## 🧠 Method
 
-- ⚙️ **Configuration options adaptation.** syzkaller initialization-routine templates enumerate the resources a Linux PoC may create, including namespaces, sockets, file descriptors, and device handles. One offline pass reads those templates against the downstream Kconfig and stores a global map from each resource to the options it depends on, including prerequisite options. The map is built once and reused. For a candidate PoC, syscall arguments are matched to Syzlang resource descriptions, the map supplies the required options, and boolean and tristate options are set to `=y` before the downstream kernel is compiled. String and integer options are left unchanged.
+- ⚙️ **Module 1: Configuration Options Adaptation (`module1/`).**
+  - *(a) Offline Resource Dependency Analysis (`dependency_agent.py`):* A Dependency Analysis Agent (Fig. 4) inspects Syzkaller's Initialization Routines Template (`executor/common_linux.h`) and the downstream kernel's `Makefile` and `Kconfig` files via two tools (`query_config_dependencies` and `submit_resource_mapping`, Fig. 5) to build a reusable **Global Resource-Config Mapping** $\mathcal{M}: \mathcal{R} \to \mathcal{C}$ (`module1/references/global_resource_config_map.json`, precomputed and shipped out of the box).
+  - *(b) Online PoC Requirement Inference (`poc_inference.py`):* Matches the candidate PoC's syscall arguments against Syzlang resource descriptions via regex matching to extract $\mathcal{R}_{poc}$ and derives $\mathcal{C}_{poc} = \bigcup_{r \in \mathcal{R}_{poc}} \mathcal{M}(r)$, setting boolean/tristate options to `=y` while leaving string and integer options unchanged.
+  - *(c) Online Downstream Kernel Compilation (`compile.py`):* Enables $\mathcal{C}_{poc}$ together with `KASAN`, `KCOV`, and `FTRACE` on the downstream `.config` and compiles `bzImage`/`Image` + `vmlinux`.
 
-- 🖥️ **QEMU settings adaptation.** The compiled image is first booted with the upstream QEMU arguments. If the guest does not become ready, a refine agent reads the boot log and edits those arguments: it drops virtual devices that the bug does not need, changes the machine or accelerator, loads a missing module from an initrd, or masks a user-space service on the kernel command line. A skill bank of earlier repairs narrows that search. After a boot succeeds, a second agent contrasts the failed trajectories with the successful one and writes a skill back. A run that never boots does not update the bank.
+- 🖥️ **Module 2: QEMU Settings Adaptation (`module2/`).**
+  - *(a) Initial QEMU Execution (`qemu_run.py`):* Boots the compiled downstream kernel with upstream/validated QEMU settings, adding `earlyprintk=serial`, `console=ttyS0`, `systemd.show_status=1`, and `systemd.log_target=console` to `-append` to expose kernel and user-space initialization failures.
+  - *(b) Skill-Guided QEMU Settings Refinement (`qemu_adapter.py`, `skill_bank.py`):* On boot failure, retrieves matching skills from `module2/references/qemu-boot-exp/` and invokes the **Refine Agent** (Fig. 7a) to diagnose the failure and produce refined QEMU settings, recording each attempt in a **Trajectory Pool** $\mathcal{T} = \{\tau_1, \dots, \tau_n\}$. Once boot reaches `ssh_ready=true` after $\ge 1$ failed attempts, the **Skill Evolution Agent** (Fig. 7b) contrasts failed trajectories with $\tau_n$ and writes distilled skills back to the Skill Bank. Runs that never boot do not update the bank.
 
-- 🔁 **Runtime-state PoC migration.** The upstream PoC and the current candidate are replayed under ftrace. The traces are aligned to the functions where they first differ, and the branch variables at those sites are recorded. Both kernels are instrumented with a `printk` at each site, rebuilt, and replayed, which yields an upstream reference value and a downstream observed value. The diagnosis names the mismatched variables, the code change that explains them, and the runtime state the downstream PoC should construct. That state may follow a path other than the original upstream crash. A repair agent then edits, inserts, reorders, or drops syscalls, using Syzlang for argument syntax. If the new PoC depends on options that are still off, compilation and boot run again and the QEMU settings already validated are kept. The loop stops when the downstream report matches the upstream crash, or when the time budget ends.
+- 🔁 **Module 3: Iterative Runtime State Driven PoC Migration (`module3/`).**
+  - *(a) Replay Path Comparison & Divergence Identification (`ftrace_runner.py`, `divergence_agent.py`):* Replays the upstream PoC $p_0$ and candidate PoC $p_i$ under `ftrace` (`ENABLE_FTRACE=1`), aligns $\mathcal{F}^\uparrow$ and $\mathcal{F}_i^\downarrow$, and runs the **Divergence Record Extraction Agent** (Fig. 10a) to extract critical branch variables and probe locations $DivR^\uparrow$ and $DivR_i^\downarrow$.
+  - *(b) Runtime State Diagnosis (`instrumentation.py`, `diagnosis_agent.py`):* Inserts reversible `printk` probes at $l_r^\uparrow$ and $l_r^\downarrow$, incrementally rebuilds and replays to capture Reference State $\mathcal{S}^\uparrow$ and Observed State $\mathcal{S}_i^\downarrow$ (restoring clean kernel sources immediately), and runs the **Runtime State Diagnosis Agent** (Fig. 10b) to produce Diagnosis Record $DiagR = (\Delta, \mathcal{E}, \mathcal{G})$.
+  - *(c) PoC Repair and Replay (`poc_repair_agent.py`, `migrate_loop.py`):* The **PoC Repair Agent** (Fig. 10c) updates $p_i \to p_{i+1}$ using $DiagR$ and Syzlang descriptions. If $p_{i+1}$ introduces new resource dependencies requiring additional `CONFIG_*` options, control returns to Module 1 (rebuild) and Module 2 (re-verify boot with validated QEMU settings) before replaying $p_{i+1}$.
 
 <a id="repository-layout"></a>
 
 ## 🗂️ Repository Layout
 
-The three stages above are the approach evaluated in the paper. This tree runs a migration as a checkout plus an agent. `module0` checks out the downstream source. The agent then uses `module1` to compile and boot, and `module2` to repair the C PoC. The orchestrator does not compile or boot by itself.
-
 ```text
 DriftKaller/
 ├── dataset/
-│   ├── dataset.json                 # bug ids, target tags, per-distro metadata
-│   ├── prepare_dataset.sh           # bare clones of the five kernel git repos
-│   ├── prepare_assets.py            # syzbot repro, report, config, and fix.diff
-│   ├── prepare_images.sh            # QEMU root filesystems
-│   └── create-image.sh              # debootstrap image builder
-├── module0/
-│   ├── checkout.sh                  # extract the downstream tree at target_tag
-│   ├── config.py
-│   └── target_tag.py
-├── module1/
-│   ├── tools/                       # compile.py, qemu_run.py, boot and build mechanics
-│   ├── references/kernel-compile-exp/  # CONFIG symbols forced on at compile time
-│   └── references/qemu-boot-exp/    # machine defaults and boot-repair YAML
-├── module2/
-│   ├── run_c_once.sh                # one PoC run on an SSH-ready guest
-│   ├── repair_ledger.py             # summary.csv of TRUE / FALSE
-│   └── references/repair.md         # repair procedure the agent reads first
-├── repair_agents_common.py          # shared checkout, budget, and ledger logic
-├── run_repair_claude.py             # one Claude Code agent per bug
-└── run_repair_codex.py              # one Codex agent per bug
+│   ├── dataset.json                 # 130 upstream bugs, target tags, and fix commits
+│   ├── prepare_dataset.sh           # bare clones of the 5 kernel git repositories
+│   ├── prepare_assets.py            # syzbot repro, report, config, fix.diff, qemu_settings.json
+│   ├── prepare_images.sh            # QEMU root filesystems (amd64 & arm64)
+│   ├── create-image.sh              # debootstrap image builder
+│   ├── checkout.sh                  # extract downstream (or upstream linux) kernel tree & .config
+│   ├── config.py                    # distro Kconfig fragment merger & olddefconfig
+│   └── target_tag.py                # lookup target_tag (or <fix_commit>~1 for linux)
+├── module1/                         # Module 1: Configuration Options Adaptation (Sec. 4.2)
+│   ├── SKILL.md
+│   ├── tools/
+│   │   ├── dependency_agent.py      # (a) Offline Resource Dependency Analysis Agent & tools
+│   │   ├── poc_inference.py         # (b) Online PoC Requirement Inference (Syzlang + M)
+│   │   ├── compile.py               # (c) Online Downstream Kernel Compilation
+│   │   ├── kernel_build.py          # kernel make & scripts/config mechanics
+│   │   └── config.yaml
+│   └── references/
+│       ├── global_resource_config_map.json  # Global Resource-Config Mapping M : R -> C
+│       └── kernel-compile-exp/
+├── module2/                         # Module 2: QEMU Settings Adaptation (Sec. 4.3)
+│   ├── SKILL.md
+│   ├── tools/
+│   │   ├── qemu_adapter.py          # Initial Execution + Refine Agent + Trajectory Pool + Skill Evolution
+│   │   ├── skill_bank.py            # Skill Bank retrieval, patching, & atomic writeback
+│   │   ├── qemu_run.py              # single QEMU boot attempt
+│   │   └── qemu_boot.py             # overlay, initrd, QEMU argv, & SSH probe
+│   └── references/
+│       └── qemu-boot-exp/           # Skill Bank (catalog.yaml, defaults/, boot/, ssh/, device/)
+├── module3/                         # Module 3: Iterative Runtime State Driven PoC Migration (Sec. 4.4)
+│   ├── SKILL.md
+│   ├── run_c_once.sh                # single PoC replay on Ready QEMU guest (supports ENABLE_FTRACE=1)
+│   ├── repair_ledger.py             # atomic flock ledger (`module3/runs/<distro>/summary.csv`)
+│   ├── tools/
+│   │   ├── migrate_loop.py          # iterative M3 loop + M1/M2 cross-module feedback
+│   │   ├── ftrace_runner.py         # ftrace execution & F^up / F^down alignment
+│   │   ├── divergence_agent.py      # (a) Divergence Record Extraction Agent (Fig. 10a)
+│   │   ├── instrumentation.py       # reversible printk probe instrumentation & state parser
+│   │   ├── diagnosis_agent.py       # (b) Runtime State Diagnosis Agent (Fig. 10b)
+│   │   ├── poc_repair_agent.py      # (c) PoC Repair Agent (Fig. 10c)
+│   │   └── crash_matcher.py         # KASAN crash type & crashing function verifier
+│   └── references/
+│       └── repair.md
+├── llm_agent.py                     # unified multi-agent SDK wrapper (Claude Code SDK & Codex SDK)
+├── yaml_compat.py                   # PyYAML wrapper with zero-dependency YAML fallback
+├── repair_agents_common.py          # parallel orchestrator, 90-min budget, board, & repro archiver
+├── run_driftkaller.py               # primary DriftKaller CLI entry point
+├── run_repair_claude.py             # Claude Code SDK DriftKaller runner
+└── run_repair_codex.py              # Codex SDK DriftKaller runner
 ```
 
 <a id="requirements"></a>
 
-## 🛠️ Requirements
+## 🛠️ Setup & Requirements
 
 | Component | Requirement |
 | :--- | :--- |
-| **Host** | Debian or Ubuntu, with `sudo` for image builds. |
+| **Host** | Debian or Ubuntu x86_64 host, with `sudo` for `debootstrap` image creation. |
 | **Python** | Python 3.11 or newer. |
-| **Go** | Go 1.26.1, unpacked inside the checkout at `.local/go`. It does not replace `/usr/local/go`. |
+| **Go** | Go 1.26.1, unpacked locally at `.local/go` (does not overwrite `/usr/local/go`). |
 | **Build toolchain** | `build-essential`, `flex`, `bison`, `bc`, `libssl-dev`, `libelf-dev`, `dwarves`, and `gcc-aarch64-linux-gnu`. |
-| **Guest** | QEMU, a debootstrap root filesystem, and an SSH key. `/dev/kvm` is used when the current user is in the `kvm` group; otherwise QEMU falls back to TCG. |
+| **Guest** | QEMU, debootstrap rootfs disk image, and SSH key. `/dev/kvm` is used automatically when the user is in the `kvm` group; otherwise QEMU falls back to TCG. |
+| **LLM SDK** | `claude-agent-sdk` (Claude Code CLI/SDK, default) or `openai-codex` (Codex CLI/SDK). |
 
 > [!TIP]
-> `prepare_dataset.sh`, `prepare_assets.py`, and `prepare_images.sh` can be run again. An existing bare repo, a non-empty asset directory, and a regular-file disk image are left in place.
+> `prepare_dataset.sh`, `prepare_assets.py`, and `prepare_images.sh` are all idempotent and safe to re-run: existing bare repositories, non-empty bug asset directories, and built disk images are automatically skipped.
 
 ### 1. Install host packages and Python dependencies
 
@@ -108,12 +144,12 @@ sudo apt install -y \
   debootstrap qemu-user-static \
   pv quilt cpio xz-utils dwarves openssh-client
 
-pip install pyyaml openai-codex claude-agent-sdk
+pip install pyyaml claude-agent-sdk openai-codex
 ```
 
-### 2. Install a local Go and build `prog2c`
+### 2. Install local Go and build `syzkaller` (`prog2c`)
 
-`syz-prog2c` turns a syzbot `repro.syz` into `repro.c` when the bug page has no C reproducer. `SYZ_PROG2C` overrides the binary path.
+`syzkaller` provides `bin/syz-prog2c` (to convert `repro.syz` into `repro.c` when syzbot has no C reproducer), `executor/common_linux.h` (Initialization Routines Template), and `sys/linux/*.txt` (Syzlang syscall & resource descriptions). Override `syz-prog2c` path via `SYZ_PROG2C` if already built elsewhere.
 
 ```bash
 mkdir -p .local
@@ -125,9 +161,16 @@ make -C syzkaller prog2c
 ```
 
 > [!NOTE]
-> The `export` applies only to the current shell, which is the shell that runs `make prog2c`. A new terminal needs `export PATH="$PWD/.local/go/bin:$PATH"` again.
+> `export PATH="$PWD/.local/go/bin:$PATH"` applies only to the current shell session used to build `prog2c`. Re-export it if you rebuild `syzkaller` in a new terminal.
 
-### 3. Prepare kernel checkouts, syzbot assets, and guest images
+### 3. Configure LLM Agent SDK authentication
+
+- **Claude Code SDK (`--backend claude`, default):** Uses the existing Claude Code login on the machine (`claude` CLI login), or standard environment variables (`ANTHROPIC_API_KEY`, plus `ANTHROPIC_BASE_URL` when routing to an Anthropic-compatible endpoint such as `DeepSeek-V4-Flash` or `Grok-4.6`). Pass `--model <MODEL>` or `export AGENT_MODEL=<MODEL>` to select a specific model.
+- **Codex SDK (`--backend codex` / `run_repair_codex.py`):** Uses the existing Codex login on the machine or `OPENAI_API_KEY`.
+
+### 4. Prepare kernel bare repositories, syzbot assets, and QEMU guest images
+
+#### Full benchmark preparation (all 4 distributions + upstream Linux, all 130 bugs, amd64 + arm64)
 
 ```bash
 bash dataset/prepare_dataset.sh
@@ -135,118 +178,185 @@ python3 dataset/prepare_assets.py
 bash dataset/prepare_images.sh
 ```
 
-`prepare_dataset.sh` clones five bare repositories under `dataset/<distro>/`. They stay on the machine and are not committed. No worktree is created at this step.
+- `prepare_dataset.sh` clones five bare git repositories under `dataset/<distro>/` (no worktrees are checked out yet):
 
-| Directory | origin |
-| --- | --- |
-| `dataset/ubuntu/ubuntu.git` | `https://git.launchpad.net/~ubuntu-kernel/ubuntu/+source/linux/+git/jammy` |
-| `dataset/debian/debian.git` | `https://salsa.debian.org/kernel-team/linux.git` |
-| `dataset/fedora/fedora.git` | `https://gitlab.com/cki-project/kernel-ark.git` |
-| `dataset/suse/suse.git` | `https://github.com/SUSE/kernel.git` |
-| `dataset/linux/linux.git` | `https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git` |
+  | Bare repository | Upstream remote |
+  | :--- | :--- |
+  | `dataset/ubuntu/ubuntu.git` | `https://git.launchpad.net/~ubuntu-kernel/ubuntu/+source/linux/+git/jammy` |
+  | `dataset/debian/debian.git` | `https://salsa.debian.org/kernel-team/linux.git` |
+  | `dataset/fedora/fedora.git` | `https://gitlab.com/cki-project/kernel-ark.git` |
+  | `dataset/suse/suse.git` | `https://github.com/SUSE/kernel.git` |
+  | `dataset/linux/linux.git` | `https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git` |
 
-`prepare_assets.py` writes syzbot material to `dataset/assets/<bug-id>/inputs/`: `repro.c`, `repro.syz`, `report.reference`, `console.log.reference`, the upstream `kernel.config`, and `fix.diff` from `git show` on `linux/linux.git`. Pass `--bug-id` to fetch one 20-hex id. `--delay` is the pause between bugs. `--root` defaults to `dataset/assets`.
+- `prepare_assets.py` downloads syzbot inputs to `dataset/assets/<bug-id>/inputs/`: `repro.c`, `repro.syz`, `report.reference`, `console.log.reference`, `kernel.config`, `fix.diff` (via `git show` on `linux.git`), and `qemu_settings.json`.
+- `prepare_images.sh` creates QEMU guest root filesystems (`SIZE_MB` defaults to `2048`):
+  - `dataset/images/linux-amd64.img` + `linux-amd64.img.key` (Debian bullseye)
+  - `dataset/images/linux-arm64.img` + `linux-arm64.id_rsa` (Debian bookworm, requires `qemu-user-static`)
 
-`prepare_images.sh` builds the QEMU root filesystems. arm64 needs `qemu-user-static`. `SIZE_MB` defaults to 2048. `bash dataset/prepare_images.sh amd64` builds only amd64.
+#### Quick single-bug preparation (to test one `amd64` bug without downloading all 130 bugs)
 
-| Output | Guest |
-| --- | --- |
-| `dataset/images/linux-amd64.img` and `linux-amd64.img.key` | Debian bullseye |
-| `dataset/images/linux-arm64.img` and `linux-arm64.id_rsa` | Debian bookworm |
+```bash
+bash dataset/prepare_dataset.sh
+python3 dataset/prepare_assets.py --bug-id 03d7b43290037d1f87ca
+bash dataset/prepare_images.sh amd64
+```
 
 <a id="run"></a>
 
 ## 🚀 Run
 
-Codex uses the Codex login already on the machine. Claude Code uses the Claude Code login already on the machine. Add `--dry-run` to list the bugs that would run.
+### 1. Preview planned tasks (`--dry-run`)
+
+Verify dataset parsing, target tags, and skip status without checking out trees or invoking agents:
 
 ```bash
+python3 run_driftkaller.py dataset/dataset.json \
+  --distro ubuntu --limit 5 --dry-run
+```
+
+### 2. Run a single bug end-to-end (`--bug-id`)
+
+```bash
+python3 run_driftkaller.py dataset/dataset.json \
+  --distro ubuntu --bug-id 03d7b43290037d1f87ca
+```
+
+### 3. Run a full distribution batch in parallel
+
+```bash
+# Primary entry point (defaults to --backend claude)
+python3 run_driftkaller.py dataset/dataset.json \
+  --distro ubuntu --jobs 5 --skip success
+
+# Or via backend-specific entry points (same CLI flags):
+python3 run_repair_claude.py dataset/dataset.json \
+  --distro ubuntu --jobs 5 --skip success
+
 python3 run_repair_codex.py dataset/dataset.json \
   --distro ubuntu --jobs 5 --skip success
 ```
 
-The Claude Code entry point takes the same arguments:
+### 4. Run ablation variants (Paper Sec. 5.2, Table 2)
 
 ```bash
-python3 run_repair_claude.py dataset/dataset.json \
-  --distro ubuntu --jobs 5 --skip success
+# w/o M1: disable Configuration Options Adaptation
+python3 run_driftkaller.py dataset/dataset.json --distro ubuntu --no-m1
+
+# w/o M2: disable QEMU Skill Bank guidance & Skill Evolution writeback
+python3 run_driftkaller.py dataset/dataset.json --distro ubuntu --no-m2-skills
+
+# w/o M3: disable Iterative Runtime State Driven PoC Migration
+python3 run_driftkaller.py dataset/dataset.json --distro ubuntu --no-m3
+
+# Replace backbone LLM (e.g., Grok 4.6 or DeepSeek-V4-Flash)
+python3 run_driftkaller.py dataset/dataset.json --distro ubuntu --model deepseek-v4-flash
 ```
 
-`--help` is the source for the flags. Both scripts accept the same set:
+### 5. Complete CLI Flag Reference (`--help`)
 
 ```text
-usage: run_repair_codex.py [-h] --distro {ubuntu,debian,fedora,suse}
-                           [--bug-id BUG_ID] [--jobs JOBS]
-                           [--skip {success,running,any,never}]
-                           [--limit LIMIT] [--timeout TIMEOUT] [--model MODEL]
-                           [--log-dir LOG_DIR] [--dry-run]
-                           dataset
+usage: run_driftkaller.py [-h] --distro {ubuntu,debian,fedora,suse}
+                          [--bug-id BUG_ID] [--jobs JOBS]
+                          [--skip {success,running,any,never}] [--limit LIMIT]
+                          [--timeout TIMEOUT] [--backend {claude,codex}]
+                          [--model MODEL] [--log-dir LOG_DIR] [--no-m1]
+                          [--no-m2-skills] [--no-m3] [--dry-run]
+                          dataset
 
   dataset               dataset/dataset.json
   --distro {ubuntu,debian,fedora,suse}
   --bug-id BUG_ID       only this 20-hex id; dataset.json stays unchanged
-  --jobs JOBS           how many agents at once (default 2)
+  --jobs JOBS           how many migration tasks at once (default: 2)
   --skip {success,running,any,never}
-                        success: skip ledger TRUE; any: skip any existing
-                        ledger row; running: do not skip from the ledger;
+                        success: skip ledger TRUE (default, use to resume batches);
+                        any: skip any existing ledger row (TRUE or FALSE);
+                        running: do not skip from the ledger;
                         never: run every bug that has a target_tag
-  --limit LIMIT         only the first N bugs after skip (0 means no limit)
-  --timeout TIMEOUT     agent seconds, including compile and boot
-                        (default 5400, 90 minutes). 0 means no limit
-  --model MODEL
-  --log-dir LOG_DIR
-  --dry-run
+  --limit LIMIT         only the first N bugs after skip (0 = no limit)
+  --timeout TIMEOUT     per-task budget in seconds covering M1 + M2 + M3
+                        (default: 5400, 90 minutes). 0 means no limit
+  --backend {claude,codex}
+  --model MODEL         override backbone model (or set AGENT_MODEL)
+  --log-dir LOG_DIR     custom directory for agent trajectory logs
+  --no-m1               Ablation w/o M1: disable Configuration Options Adaptation
+  --no-m2-skills        Ablation w/o M2: disable QEMU Skill Bank & Skill Evolution
+  --no-m3               Ablation w/o M3: disable Iterative Runtime State Driven PoC Migration
+  --dry-run             list planned/skipped pairs and exit
 ```
 
-<a id="how-a-run-proceeds"></a>
+<a id="step-by-step-modules"></a>
 
-## 🔧 How a run proceeds
+## 🔧 Running Individual Modules Step-by-Step
 
-The orchestrator walks bugs in `dataset/dataset.json` that have a `target_tag` for the selected distribution. For each bug it checks out the downstream source, then starts the agent. The clock starts when the agent starts. Compilation and boot are inside the 90 minutes. There is no `max_turns` cap. The run stops early when the ledger becomes `TRUE`. If the budget ends without a crash, the outcome is `FALSE`.
+In addition to `run_driftkaller.py`, every stage can be invoked standalone to inspect or debug one bug (`BUG_ID=03d7b43290037d1f87ca`, `DISTRO=ubuntu`):
 
-Success in this tree means the downstream `console.log` prints a KASAN title for the same bug as `report.reference`, or clearly the same kind of bug, with a broadly similar stack. Results are written to `module2/runs/<distro>/summary.csv`. `--skip success` skips rows already marked `TRUE` in that file.
-
-### Assets and images
-
-See [Setup](#requirements). `linux.fix_commit` in `dataset.json` is used only to write `fix.diff`. Module 0 does not check out upstream.
-
-### Module 0: downstream source
+### Step 0: Extract kernel source tree (`dataset/checkout.sh`)
 
 ```bash
-bash module0/checkout.sh [distro] <bug_id> [--force]
+# Extract downstream distro source tree + distro baseline .config -> dataset/ubuntu/<bug_id>_<arch>/
+bash dataset/checkout.sh ubuntu 03d7b43290037d1f87ca
+
+# (Optional) Extract upstream vulnerable Linux tree (<fix_commit>~1) -> dataset/linux/<bug_id>_<arch>/
+bash dataset/checkout.sh linux 03d7b43290037d1f87ca
 ```
 
-`distro` is `ubuntu`, `debian`, `fedora`, or `suse`. Omit it to check out every distribution that has a `target_tag` for that bug. The tree lands at `dataset/<distro>/<bug_id>_<arch>/`, without `.git`, and with that distribution's own `.config`. This step does not compile, and it does not turn on KASAN or KCOV.
+### Step 1: Module 1 — Configuration Options Adaptation (`module1/`)
 
-Keys in `dataset.json` use the same names as the directories: `ubuntu`, `debian`, `fedora`, `suse`, and `linux`.
+`module1/references/global_resource_config_map.json` ($\mathcal{M}$) is precomputed and ready to use.
 
-### Module 1: compile and boot to SSH
+```bash
+# (Optional) Re-run Offline Resource Dependency Analysis Agent against common_linux.h + a kernel tree
+python3 module1/tools/dependency_agent.py run-agent \
+  --template syzkaller/executor/common_linux.h \
+  --tree dataset/ubuntu/03d7b43290037d1f87ca_amd64
 
-The orchestrator does not call these two commands. After checkout, the agent runs them before the first PoC, unless this bug already has `ssh_ready: true`.
+# (Optional) Inspect Online PoC Requirement Inference (R_poc -> C_poc) without compiling
+python3 module1/tools/poc_inference.py \
+  --poc dataset/assets/03d7b43290037d1f87ca/inputs/repro.c \
+  --tree dataset/ubuntu/03d7b43290037d1f87ca_amd64
 
-```text
-python3 module1/tools/compile.py --distro DISTRO --bug-id BUG_ID
-python3 module1/tools/qemu_run.py --distro DISTRO --bug-id BUG_ID
+# Online Downstream Kernel Compilation (infers C_poc, enables bool/tristate configs + KASAN/FTRACE, builds kernel)
+python3 module1/tools/compile.py --distro ubuntu --bug-id 03d7b43290037d1f87ca
 ```
 
-`compile.py` keeps the Module 0 `.config` and turns on only KASAN, KCOV, and the symbols the default NIC needs. A tree that is already built is skipped. `qemu_run.py` puts a qcow2 overlay on the base image and waits until SSH answers. Kernel-tree paths are resolved from `module1/tools/config.yaml`. Root-filesystem paths are resolved from `module1/references/qemu-boot-exp/defaults/linux-amd64.yaml` (arm64 uses `linux-arm64.yaml` in the same directory). Both are relative to `module1/`.
+### Step 2: Module 2 — QEMU Settings Adaptation (`module2/`)
 
-> [!IMPORTANT]
-> `module2/run_c_once.sh` does not invent a QEMU command line. It reads the SSH-ready machine in `module1/runs/<distro>/<bug-id>/result.json`, then opens a new port and a new overlay. It refuses to run a PoC when that file is missing or `ssh_ready` is not `true`.
+```bash
+# Boot compiled kernel, iteratively refine QEMU settings with Skill Bank + Refine Agent, and distill skills
+python3 module2/tools/qemu_adapter.py --distro ubuntu --bug-id 03d7b43290037d1f87ca --backend claude
+```
 
-### Module 2: repair the PoC
+### Step 3: Module 3 — Iterative Runtime State Driven PoC Migration (`module3/`)
 
-The agent compiles and boots, then runs the original `repro.c`. Kernel source and `.config` are changed only through Module 1. A rebuild with `--set-builtin` happens only after a `console.log` shows that the vulnerable path's module or config option is missing. That rebuild is still inside the same time budget.
+```bash
+# Full iterative runtime-state-driven migration loop (ftrace -> printk diagnosis -> PoC repair -> M1/M2 feedback)
+python3 module3/tools/migrate_loop.py --distro ubuntu --bug-id 03d7b43290037d1f87ca --arch amd64 --backend claude
 
-The ledger turning `TRUE` stops the agent early. If time runs out without a crash, the agent records that the budget ended without a success and writes `FALSE`.
+# Or replay a single C PoC manually on the SSH-ready QEMU guest (with optional ftrace capture):
+BUG=03d7b43290037d1f87ca DISTRO=ubuntu \
+  POC_C=dataset/assets/03d7b43290037d1f87ca/inputs/repro.c \
+  ENABLE_FTRACE=1 ./module3/run_c_once.sh
+```
+
+<a id="outputs"></a>
+
+## 📂 Output Artifacts & Where to Check Results
+
+> [!NOTE]
+> `module1/runs/`, `module2/runs/`, and `module3/runs/` are **runtime-generated output directories** (ignored by `.gitignore`). They do not exist in a fresh repository checkout and are created automatically as migration tasks execute.
+
+| Path | Description |
+| :--- | :--- |
+| `module3/runs/<distro>/summary.csv` | **Master migration ledger** (`bug_id,adaptation_success,writeup` with `TRUE` / `FALSE`). |
+| `module3/runs/<distro>/summary.md` | Human-readable markdown table rendered from `summary.csv`. |
+| `module3/runs/<distro>/<bug-id>/repro/` | **Final Downstream Vulnerability Report** (created on `TRUE`): contains adapted `config`, `runner_config.json`, `qemu-argv.txt`, migrated C PoC, `console.log`, KASAN `stack.txt`, and `report.json`. |
+| `module3/runs/<distro>/<bug-id>/iter-NN/` | Per-iteration artifacts: `divergence_record.json` ($DivR^\uparrow, DivR_i^\downarrow$), `runtime_states.json` ($\mathcal{S}^\uparrow, \mathcal{S}_i^\downarrow$), `diagnosis_record.json` ($DiagR = (\Delta, \mathcal{E}, \mathcal{G})$), and `repair_result.json`. |
+| `module2/runs/<distro>/<bug-id>/result.json` | Validated Ready QEMU Environment (`ssh_ready: true`, `runner_config`, `qemu_command`). |
+| `module2/runs/<distro>/<bug-id>/trajectory_pool.json` | Boot adaptation Trajectory Pool $\mathcal{T} = \{\tau_1, \dots, \tau_n\}$ and `skill_evolution.json`. |
+| `module1/runs/<distro>/<bug-id>/compile.json` | Kernel compilation metadata and `poc_requirements.json` ($\mathcal{R}_{poc}, \mathcal{C}_{poc}$). |
 
 ## 📄 Paper
 
-Kun Hu, Nan Yang, Yiheng Cao, Xin Hu, Fuhui Yang, Bihuan Chen, Susheng Wu, You Lu, Yiheng Huang, Zhuotong Zhou, Xin Peng, and Wenyun Zhao. *DriftKaller: Drift-Aware PoC Migration to Downstream Linux Kernels.* Manuscript submitted to ACM Transactions on Software Engineering and Methodology, 2027.
+Kun Hu, Nan Yang, Yiheng Cao, Xin Hu, Fuhui Yang, Bihuan Chen, Susheng Wu, You Lu, Qicai Chen, Yiheng Huang, Zhuotong Zhou, and Wenyun Zhao. *DriftKaller: Drift-Aware PoC Migration to Downstream Linux Kernels.* `arXiv:2612.07666`, 2026. https://arxiv.org/pdf/2612.07666
 
-## 🙏 Acknowledgments
-
-- The [syzkaller](https://github.com/google/syzkaller) and syzbot projects, for PoCs, reports, and `syz-prog2c`.
-- The Ubuntu, Debian, Fedora, and SUSE kernel maintainers, for the downstream trees this artifact builds.
-
-The earlier Chinese notes for this tree are in [README_CHN.md](README_CHN.md).
+Chinese documentation is available in [README_CHN.md](README_CHN.md).

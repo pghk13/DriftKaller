@@ -1,32 +1,19 @@
 #!/usr/bin/env python3
-"""Atomic upsert for the poc-migration-repair ledger.
+"""Atomic upsert for the Module 3 PoC migration ledger.
 
-Multiple repair agents (run_repair_agents.py --jobs N) may finish the same
-distro's bugs at once and race on module2/runs/<distro>/summary.csv +
-summary.md. This helper does the whole read-modify-write under an exclusive
-flock and swaps both files into place atomically (tmp file + os.replace), so a
-concurrent or crashing job can never lose a row or leave a torn file.
+Multiple DriftKaller migration tasks (`--jobs N`) may finish the same distro's
+bugs concurrently and race on `module3/runs/<distro>/summary.csv` + `summary.md`.
+This helper performs the read-modify-write under an exclusive `flock` and swaps
+both files into place atomically (`tmp` + `os.replace`).
 
 Usage
 -----
-  # upsert one bug row (the ONLY supported way to touch summary.csv/summary.md)
-  repair_ledger.py upsert --distro suse --bug 30754ca335e6fb7e3092 \
+  python3 module3/repair_ledger.py upsert --distro suse --bug 30754ca335e6fb7e3092 \
       --success TRUE \
       [--writeup 30754ca335e6fb7e3092/summary.md]
 
-  # How it succeeded or failed is not a CSV field. The per-bug summary.md
-  # names the PoC on success, or why the migration failed. The time
-  # budget belongs to the orchestrator outside this module; if that budget
-  # stops the bug, summary.md says it did not succeed within 90 minutes.
-
-  # rebuild summary.md from summary.csv (no row change)
-  repair_ledger.py render --distro ubuntu
-
-  # print one row as JSON (or exit 3 if absent)
-  repair_ledger.py get --distro ubuntu --bug <bug-id>
-
-The per-bug module2/runs/<distro>/<bug-id>/summary.md is written by the agent itself (no
-cross-job race). This tool only owns the shared summary.csv + summary.md.
+  python3 module3/repair_ledger.py render --distro ubuntu
+  python3 module3/repair_ledger.py get --distro ubuntu --bug <bug-id>
 """
 
 from __future__ import annotations

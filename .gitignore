@@ -1,9 +1,12 @@
 # Downstream trees and the upstream bare repo. Created on this machine by
 # prepare_dataset.sh. No trailing slash: a trailing slash ignores only
-# directories, and these names are symlinks on the machine that first
-# prepared them. A committed symlink would point at a path the next machine
-# does not have.
+# directories, and these names may be symlinks to another disk. A committed
+# symlink would point at a path the next machine does not have.
 dataset/ubuntu
+dataset/debian
+dataset/fedora
+dataset/suse
+dataset/linux
 
 # Local splits of dataset/dataset.json. The full file stays tracked.
 dataset/dataset.json.all
@@ -11,30 +14,56 @@ dataset/dataset.json.debian
 dataset/dataset.json.fedora
 dataset/dataset.json.suse
 dataset/dataset.json.ubuntu
-dataset/debian
-dataset/fedora
-dataset/suse
-dataset/linux
 
-# Per-bug PoC assets and guest rootfs images.
-dataset/assets/
-dataset/images/
+# Per-bug PoC assets and guest rootfs images (no trailing slash so symlinks are also ignored).
+dataset/assets
+dataset/images
 
-# Module 1 boot artifacts.
-module1/runs/
+# Module 1 config adaptation & compile artifacts.
+module1/runs
 
-# Module 2 repair run artifacts (logs, overlays, repro bins).
-module2/runs/
+# Module 2 QEMU settings adaptation artifacts.
+module2/runs
 
-# Local syzkaller checkout used for syz-prog2c. Installed by the README clone.
-syzkaller/
+# Module 3 PoC migration artifacts (logs, overlays, repro bundles, ledger).
+module3/runs
+
+# Local syzkaller checkout & built binaries (syz-prog2c). Installed by the README clone.
+syzkaller
 
 # Go toolchain unpacked by the README. Not the system Go.
-.local/
+.local
 
-# Python bytecode.
+# Python bytecode, virtual environments, and tool caches.
 __pycache__/
 *.py[cod]
+.venv
+venv
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime lock files, atomic-write staging files, and partial downloads.
+*.lock
+*.tmp
+*.tmp.*
+*.partial
+
+# Standalone C / VM image build artifacts outside runs/ and dataset/images/.
+*.o
+*.ko
+*.bin
+a.out
+*.img
+*.img.key
+*.qcow2
+*.cpio
+*.id_rsa
+*.id_rsa.pub
 
 # Temporary files.
-tmp/
+tmp
+
+# macOS Finder metadata.
+.DS_Store
+._*

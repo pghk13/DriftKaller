@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""Shared parallel repair orchestrator for Codex and Claude Code.
+"""Shared parallel multi-agent orchestrator for DriftKaller (Claude Code SDK & Codex SDK).
 
-Each bug is checked out before the agent starts. The agent compiles and boots
-the kernel, then repairs the PoC. --timeout (default 90 minutes) covers that
-whole agent run. There is no max_turns cap.
+Coordinates the full three-module DriftKaller workflow per bug within `--timeout`
+(default 5400s = 90 minutes / 1.5 hours, Paper Sec. 5):
+  - Dataset Prep (`dataset/checkout.sh`): Extract downstream kernel project & distro `.config`.
+  - Module 1 (`module1/tools/compile.py`): Configuration Options Adaptation
+    (Online PoC Requirement Inference from Global Resource-Config Mapping M + compilation).
+  - Module 2 (`module2/tools/qemu_adapter.py`): QEMU Settings Adaptation
+    (Initial QEMU Execution + Refine Agent + Trajectory Pool + Skill Evolution Agent).
+  - Module 3 (`module3/tools/migrate_loop.py`): Iterative Runtime State Driven PoC Migration
+    (ftrace Divergence Identification + printk Runtime State Diagnosis + Syzlang PoC Repair,
+     looping back to Module 1 & Module 2 whenever new kernel resources are introduced).
 """
 from __future__ import annotations
 
@@ -25,9 +32,21 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "module1" / "tools"))
+sys.path.insert(0, str(ROOT / "module2" / "tools"))
+sys.path.insert(0, str(ROOT / "module3" / "tools"))
+
+from llm_agent import AgentConfig  # noqa: E402
+import compile as m1_compile  # noqa: E402
+import qemu_adapter as m2_adapter  # noqa: E402
+from crash_matcher import extract_kasan_report, verify_crash_reproduction  # noqa: E402
+from migrate_loop import run_module3_migration  # noqa: E402
+
 DEFAULT_TIMEOUT = 90 * 60
 DISTROS = ("ubuntu", "debian", "fedora", "suse")
 BUG_ID_RE = re.compile(r"^[0-9a-f]{20}$")
+_RUN_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 
 ANSI_HIDE = "\033[?25l"
 ANSI_SHOW = "\033[?25h"
@@ -180,7 +199,7 @@ class LiveBoard:
             f"{pct}%  elapsed {fmt_dur(elapsed)}",
         ]
         if not slots:
-            lines.append(f"{DIM}waiting for the next agent…{RESET}")
+            lines.append(f"{DIM}waiting for the next migration task…{RESET}")
         for slot in slots:
             lines.append(
                 f"{CYAN}[{slot.index}/{total}] {slot.spec.label}{RESET}  "
@@ -237,144 +256,331 @@ def load_bugs(dataset: Path, distro: str) -> List[Spec]:
 
 
 def ledger_rows(distro: str) -> Dict[str, Dict[str, str]]:
-    path = ROOT / "module2" / "runs" / distro / "summary.csv"
-    if not path.is_file():
-        return {}
     rows: Dict[str, Dict[str, str]] = {}
-    with path.open(newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            bug = (row.get("bug_id") or "").strip().lower()
-            if bug:
-                rows[bug] = row
+    # Read legacy module2 ledger if present, then overlay primary module3 ledger
+    for mod_name in ("module2", "module3"):
+        path = ROOT / mod_name / "runs" / distro / "summary.csv"
+        if not path.is_file():
+            continue
+        with path.open(newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                bug = (row.get("bug_id") or "").strip().lower()
+                if bug:
+                    rows[bug] = row
     return rows
 
 
 def should_skip(spec: Spec, mode: str, rows: Dict[str, Dict[str, str]]) -> Optional[str]:
-    if mode == "never":
+    if mode in ("never", "running"):
         return None
     row = rows.get(spec.bug_id)
-    if mode == "running":
-        return None
     if row is None:
         return None
     success = (row.get("adaptation_success") or "").strip().upper()
     if mode == "success" and success == "TRUE":
-        return "already TRUE in module2 summary.csv"
+        return "already TRUE in module3 summary.csv"
     if mode == "any":
-        return f"already in module2 summary.csv ({success or 'empty'})"
+        return f"already in module3 summary.csv ({success or 'empty'})"
     return None
 
 
 def budget_phrase(seconds: int) -> str:
     if seconds > 0 and seconds % 3600 == 0:
         hours = seconds // 3600
-        unit = "hour" if hours == 1 else "hours"
-        return f"{hours} {unit}"
+        return f"{hours} {'hour' if hours == 1 else 'hours'}"
     if seconds > 0 and seconds % 60 == 0:
         minutes = seconds // 60
-        unit = "minute" if minutes == 1 else "minutes"
-        return f"{minutes} {unit}"
+        return f"{minutes} {'minute' if minutes == 1 else 'minutes'}"
     return f"{seconds} seconds"
 
 
-# Constraints that stay in force for the whole session, including the closing turn.
-# Per-bug facts (id, tree, budget, ledger command) stay in build_prompt.
-# The procedure stays in module2/SKILL.md and module2/references/repair.md.
-AGENT_RULES = """\
-Other repairs are running on this same machine. These rules apply for the whole session, including the final ledger turn.
-
-Do not run pkill, killall, kill -1, or kill a PID you did not start in this session. `pkill python3` and `killall qemu-system-x86_64` abort every repair, including this one. Stop only a QEMU whose command line contains this bug-id.
-
-Do not modify dataset/images, including the rootfs disks and SSH private keys. They are shared.
-
-Write only under module2/runs/<distro>/<bug-id>/ and, through compile.py or qemu_run.py, module1/runs/<distro>/<bug-id>/. Do not create files in the repository root, under /tmp to copy back, or beside qemu/. No hand-written init, initrd, cpio, or busybox tree. A boot repair is a catalog YAML passed to qemu_run.py --config. The only initrd is boot-dev.cpio inside that attempt directory.
-
-Do not instrument the kernel. Do not edit kernel source or .config yourself. A rebuild belongs to Module 1, and only after a console.log shows the vulnerable path's module or config is missing.
-
-TRUE only when this bug's downstream console.log prints a KASAN title for the same bug as report.reference, or clearly the same kind of bug. The call stack should be broadly similar; it does not have to match frame for frame. No KASAN title is FALSE. On TRUE, write success.json and do not copy files into repro/. The orchestrator copies the bundle after it sees a KASAN title in that console.log.
-
-Do not record FALSE until the orchestrator says the time budget is spent, unless STRUCTURAL_IMPOSSIBLE applies: at least 10 C versions, and the logs and .config prove userspace cannot build the state. Do not stop after one or two versions unless that KASAN title is already there.
-"""
-
-
-def build_prompt(spec: Spec, timeout: int) -> str:
-    skill = ROOT / "module2" / "SKILL.md"
-    repair = ROOT / "module2" / "references" / "repair.md"
-    tree = ROOT / "dataset" / spec.distro / f"{spec.bug_id}_{spec.arch}"
-    phrase = budget_phrase(timeout)
-    return (
-        f"Repair bug-id {spec.bug_id} on distro {spec.distro}.\n\n"
-        f"You have {phrase}. Module 1 compile and boot are inside this budget. "
-        "A later compile.py --set-builtin rebuild stays inside it too.\n"
-        f"Read {skill} and {repair} first, and follow them. Handle only this bug and this distro.\n"
-        f"The downstream tree is already at {tree} "
-        f"(tag {spec.tag}, arch {spec.arch}). Do not run module0/checkout.sh again.\n"
-        "If Module 1 has not already booted this kernel to SSH, compile it with "
-        "module1/tools/compile.py and boot it with module1/tools/qemu_run.py before any PoC run.\n"
-        f"The upstream fix patch is dataset/assets/{spec.bug_id}/inputs/fix.diff. Use that file.\n"
-        "Run the original repro before any rebuild.\n"
-        "When you stop, write module2/runs/"
-        f"{spec.distro}/{spec.bug_id}/summary.md in English.\n"
-        "On TRUE, also write module2/runs/"
-        f"{spec.distro}/{spec.bug_id}/success.json as "
-        '{"run_id":"<run-id>","poc":"<poc path relative to the bug directory>"}. '
-        "That run-id directory must already contain console.log.\n"
-        f"If the budget runs out with no KASAN title, summary.md must say why this migration failed "
-        f"and include: Did not succeed within {phrase}.\n"
-        "Then upsert the ledger:\n"
-        "python3 module2/repair_ledger.py upsert "
-        f"--distro {spec.distro} --bug {spec.bug_id} --success TRUE|FALSE\n"
-    )
-
-
-def closing_prompt(spec: Spec, timeout: int) -> str:
-    phrase = budget_phrase(timeout)
-    return (
-        f"The orchestrator is ending the budget: {phrase} is spent for bug-id {spec.bug_id} "
-        f"on {spec.distro}, and the ledger is not TRUE.\n"
-        "Do not compile, boot, or try another PoC.\n"
-        "Write module2/runs/"
-        f"{spec.distro}/{spec.bug_id}/summary.md in English. Include this sentence: "
-        f"Did not succeed within {phrase}. "
-        "Also write why the migration failed: what the last console.log showed, and why the "
-        "upstream KASAN path was not reproduced.\n"
-        "Then upsert FALSE:\n"
-        "python3 module2/repair_ledger.py upsert "
-        f"--distro {spec.distro} --bug {spec.bug_id} --success FALSE\n"
-    )
-
-
 def checkout_tree(spec: Spec, dataset: Optional[Path] = None) -> None:
-    script = ROOT / "module0" / "checkout.sh"
+    script = ROOT / "dataset" / "checkout.sh"
     cmd = ["bash", str(script), spec.distro, spec.bug_id]
     if dataset is not None:
         cmd.extend(["--dataset", str(dataset)])
-    proc = subprocess.run(
-        cmd,
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-    )
+    proc = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True)
     if proc.returncode != 0:
         tail = (proc.stderr or proc.stdout or "").strip().splitlines()
         raise RuntimeError(tail[-1] if tail else f"checkout exit {proc.returncode}")
 
 
 def log_dir_for(distro: str, explicit: Optional[Path]) -> Path:
-    path = explicit.expanduser().resolve() if explicit else ROOT / "module2" / "runs" / distro / "agent-logs"
+    path = explicit.expanduser().resolve() if explicit else ROOT / "module3" / "runs" / distro / "agent-logs"
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def agent_deadline(started: float, timeout: int) -> Optional[float]:
+    return None if timeout <= 0 else started + timeout
+
+
+def ledger_success(spec: Spec) -> str:
+    row = ledger_rows(spec.distro).get(spec.bug_id) or {}
+    return (row.get("adaptation_success") or "").strip().upper()
+
+
+def _inside(root: Path, path: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+    except ValueError:
+        return False
+    return True
+
+
+def archive_success(spec: Spec) -> str:
+    """Assemble the final Downstream Vulnerability Report (`repro/`) on verified KASAN reproduction."""
+    bug_dir = ROOT / "module3" / "runs" / spec.distro / spec.bug_id
+    repro = bug_dir / "repro"
+    claim = bug_dir / "success.json"
+
+    def refuse(reason: str) -> str:
+        repro.mkdir(parents=True, exist_ok=True)
+        for child in list(repro.iterdir()):
+            if child.name == "NOT_COPIED.txt":
+                continue
+            if child.is_file():
+                child.unlink()
+        (repro / "NOT_COPIED.txt").write_text(reason + "\n", encoding="utf-8")
+        return "repro not copied: " + reason
+
+    if not claim.is_file():
+        return refuse("success.json is missing")
+    try:
+        data = json.loads(claim.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return refuse("success.json is not JSON")
+
+    run_id = data.get("run_id") if isinstance(data, dict) else None
+    poc_rel = data.get("poc") if isinstance(data, dict) else None
+    if not isinstance(run_id, str) or not _RUN_ID_RE.match(run_id):
+        return refuse(f"run_id is not a single path segment: {run_id!r}")
+    if not isinstance(poc_rel, str) or poc_rel.startswith("/") or ".." in Path(poc_rel).parts:
+        return refuse(f"poc is not a relative path inside the bug directory: {poc_rel!r}")
+
+    run_dir = bug_dir / run_id
+    poc = bug_dir / poc_rel
+    config = ROOT / "dataset" / spec.distro / f"{spec.bug_id}_{spec.arch}" / ".config"
+    console = run_dir / "console.log"
+    argv = run_dir / "qemu-argv.txt"
+    boot = run_dir / "boot.json"
+    m2_res = ROOT / "module2" / "runs" / spec.distro / spec.bug_id / "result.json"
+
+    if not _inside(bug_dir, run_dir) or not _inside(bug_dir, poc):
+        return refuse("run_id or poc escapes the bug directory")
+    if not run_dir.is_dir():
+        return refuse(f"run directory does not exist: {run_id}")
+    missing = [str(path.relative_to(ROOT)) for path in (poc, config, console, argv, boot) if not path.is_file()]
+    if missing:
+        return refuse("missing " + ", ".join(missing))
+
+    console_text = console.read_text(encoding="utf-8", errors="replace")
+    ref_path = ROOT / "dataset" / "assets" / spec.bug_id / "inputs" / "report.reference"
+    ref_text = ref_path.read_text(encoding="utf-8", errors="replace") if ref_path.is_file() else ""
+    verdict = verify_crash_reproduction(console_text, ref_text)
+    stack = verdict.get("stack") or extract_kasan_report(console_text)
+    if not stack:
+        return refuse(f"{console.relative_to(ROOT)} has no KASAN crash report")
+    if not verdict["matched"]:
+        return refuse(verdict["reason"])
+
+    if repro.exists():
+        shutil.rmtree(repro)
+    repro.mkdir()
+    shutil.copy2(poc, repro / poc.name)
+    shutil.copy2(config, repro / "config")
+    shutil.copy2(argv, repro / "qemu-argv.txt")
+    shutil.copy2(boot, repro / "boot.json")
+    shutil.copy2(console, repro / "console.log")
+    if m2_res.is_file():
+        m2_doc = json.loads(m2_res.read_text(encoding="utf-8"))
+        rcfg = Path(m2_doc["runner_config"]) if m2_doc.get("runner_config") else None
+        if rcfg and rcfg.is_file():
+            shutil.copy2(rcfg, repro / "runner_config.json")
+    meta = run_dir / "meta.txt"
+    if meta.is_file():
+        shutil.copy2(meta, repro / "meta.txt")
+    (repro / "stack.txt").write_text(stack, encoding="utf-8")
+    (repro / "success.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    (repro / "report.json").write_text(
+        json.dumps(
+            {
+                "bug_id": spec.bug_id,
+                "distro": spec.distro,
+                "arch": spec.arch,
+                "target_tag": spec.tag,
+                "migrated_poc": poc.name,
+                "run_id": run_id,
+                "crash_verification": {
+                    "matched": verdict["matched"],
+                    "reason": verdict["reason"],
+                    "downstream": verdict["downstream"],
+                    "upstream": verdict["upstream"],
+                },
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return f"repro copied from {run_id}"
+
+
+def run_driftkaller_one(
+    index: int,
+    spec: Spec,
+    args: argparse.Namespace,
+    board: LiveBoard,
+    logs: Path,
+    backend: str = "claude",
+) -> BugResult:
+    """Run dataset checkout -> Module 1 -> Module 2 -> Module 3 for one `(bug_id, distro)` pair."""
+    prep_started = time.time()
+    board.begin_bug(index, spec)
+    if stop_event.is_set():
+        res = BugResult(spec, "interrupted", time.time() - prep_started, "stopped before checkout")
+        board.finish_bug(res)
+        return res
+
+    # Dataset preparation: extract downstream kernel project & distro .config
+    try:
+        board.update(spec.key, phase="dataset:checkout", tool="dataset/checkout.sh")
+        checkout_tree(spec, args.dataset)
+    except Exception as exc:  # noqa: BLE001
+        res = BugResult(spec, "error", time.time() - prep_started, clip(str(exc), 200))
+        board.finish_bug(res)
+        return res
+
+    if stop_event.is_set():
+        res = BugResult(spec, "interrupted", time.time() - prep_started, "stopped after checkout")
+        board.finish_bug(res)
+        return res
+
+    # Clock starts after source extraction (covering Module 1 compile + Module 2 boot + Module 3 migration)
+    started = time.time()
+    deadline = agent_deadline(started, args.timeout)
+    traj_dir = logs / spec.bug_id
+
+    def _on_agent_progress(tool_name: str, text_tail: str) -> None:
+        board.update(spec.key, tool=tool_name, tail=text_tail)
+
+    agent_cfg = AgentConfig(
+        backend=backend,
+        model=args.model,
+        cwd=ROOT,
+        deadline=deadline,
+        stop_event=stop_event,
+        trajectory_dir=traj_dir,
+        on_progress=_on_agent_progress,
+    )
+
+    try:
+        # --- Module 1: Configuration Options Adaptation ---
+        board.update(
+            spec.key,
+            phase="m1:config-compile",
+            tool="compile.py" + (" (--no-poc-inference)" if args.no_m1 else " (PoC inference + build)"),
+        )
+        m1_argv = ["--distro", spec.distro, "--bug-id", spec.bug_id]
+        if args.no_m1:
+            m1_argv.append("--no-poc-inference")
+        rc_m1 = m1_compile.main(m1_argv)
+        if rc_m1 != 0:
+            cj = ROOT / "module1" / "runs" / spec.distro / spec.bug_id / "compile.json"
+            reason = "Module 1 compilation failed"
+            if cj.is_file():
+                reason = json.loads(cj.read_text(encoding="utf-8")).get("reason") or reason
+            res = BugResult(spec, "fail", time.time() - started, clip(reason, 180), "FALSE")
+            board.finish_bug(res)
+            return res
+
+        # --- Module 2: QEMU Settings Adaptation ---
+        board.update(
+            spec.key,
+            phase="m2:qemu-adapt",
+            tool="qemu_adapter.py" + (" (w/o Skill Bank)" if args.no_m2_skills else " (Skill Bank + Refine)"),
+        )
+        m2_res = m2_adapter.adapt_qemu_settings(
+            distro=spec.distro,
+            bug_id=spec.bug_id,
+            use_skill_bank=not args.no_m2_skills,
+            reuse_validated=True,
+            agent_cfg=agent_cfg,
+        )
+        if not m2_res.get("ssh_ready"):
+            reason = f"Module 2 QEMU boot failed ({m2_res.get('status')}: {m2_res.get('failure_type_hint')})"
+            res = BugResult(spec, "fail", time.time() - started, clip(reason, 180), "FALSE")
+            board.finish_bug(res)
+            return res
+
+        # --- Module 3: Iterative Runtime State Driven PoC Migration ---
+        board.update(spec.key, phase="m3:poc-migrate", tool="migrate_loop.py")
+
+        def _m3_progress(phase: str, detail: str) -> None:
+            board.update(spec.key, phase=phase, tail=detail)
+
+        m3_out = run_module3_migration(
+            distro=spec.distro,
+            bug_id=spec.bug_id,
+            arch=spec.arch,
+            timeout_seconds=args.timeout,
+            enable_m1=not args.no_m1,
+            enable_m2_skills=not args.no_m2_skills,
+            enable_m3=not args.no_m3,
+            dataset_path=args.dataset,
+            agent_cfg=agent_cfg,
+            progress_cb=_m3_progress,
+        )
+        note = clip(str(m3_out.get("reason") or m3_out.get("poc") or ""), 160)
+        ok_process = True
+    except ImportError as exc:
+        note = f"{backend} SDK is not installed ({exc})"
+        res = BugResult(spec, "error", time.time() - started, clip(note, 200))
+        board.finish_bug(res)
+        return res
+    except Exception as exc:  # noqa: BLE001
+        note = clip(str(exc), 200)
+        ok_process = False
+
+    return finish_from_ledger(spec, started, board, note, ok_process)
+
+
+def finish_from_ledger(spec: Spec, started: float, board: LiveBoard, note: str, ok_process: bool) -> BugResult:
+    success = ledger_success(spec)
+    if success == "TRUE":
+        archived = archive_success(spec)
+        note = f"{note} | {archived}".strip(" |") if note else archived
+        result = BugResult(spec, "ok", time.time() - started, note or success, success)
+    elif success == "FALSE":
+        result = BugResult(spec, "fail", time.time() - started, note or success, success)
+    elif stop_event.is_set():
+        result = BugResult(spec, "interrupted", time.time() - started, "interrupted", success)
+    else:
+        result = BugResult(
+            spec,
+            "error",
+            time.time() - started,
+            note or ("migration failed before ledger update" if not ok_process else "finished without ledger row"),
+            success,
+        )
+    board.finish_bug(result)
+    return result
 
 
 Runner = Callable[[int, Spec, argparse.Namespace, LiveBoard, Path], BugResult]
 
 
-def parse_args(argv: Optional[List[str]], description: str) -> argparse.Namespace:
+def parse_args(
+    argv: Optional[List[str]],
+    description: str,
+    allow_backend_flag: bool = False,
+    default_backend: str = "claude",
+) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=description)
     p.add_argument("dataset", type=Path, help="dataset/dataset.json")
     p.add_argument("--distro", choices=DISTROS, required=True)
     p.add_argument("--bug-id", default="", help="only this 20-hex id; dataset.json stays unchanged")
-    p.add_argument("--jobs", type=int, default=2, help="how many agents at once")
+    p.add_argument("--jobs", type=int, default=2, help="how many migration tasks at once")
     p.add_argument(
         "--skip",
         choices=("success", "running", "any", "never"),
@@ -382,7 +588,7 @@ def parse_args(argv: Optional[List[str]], description: str) -> argparse.Namespac
         help=(
             "success: skip ledger TRUE; "
             "any: skip any existing ledger row; "
-            "running: do not skip from the ledger (no long-lived job to detect); "
+            "running: do not skip from the ledger; "
             "never: run every bug that has a target_tag"
         ),
     )
@@ -391,12 +597,19 @@ def parse_args(argv: Optional[List[str]], description: str) -> argparse.Namespac
         "--timeout",
         type=int,
         default=DEFAULT_TIMEOUT,
-        help="agent seconds, including compile and boot (default 5400, 90 minutes). 0 means no limit",
+        help="per-task budget in seconds covering M1 + M2 + M3 (default 5400, 90 minutes). 0 means no limit",
     )
+    if allow_backend_flag:
+        p.add_argument("--backend", choices=("claude", "codex"), default=default_backend)
     p.add_argument("--model", default=os.environ.get("AGENT_MODEL") or "")
     p.add_argument("--log-dir", type=Path, default=None)
+    p.add_argument("--no-m1", action="store_true", help="Ablation w/o M1: disable Configuration Options Adaptation")
+    p.add_argument("--no-m2-skills", action="store_true", help="Ablation w/o M2: disable QEMU Skill Bank & Skill Evolution")
+    p.add_argument("--no-m3", action="store_true", help="Ablation w/o M3: disable Iterative Runtime State Driven PoC Migration")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args(argv)
+    if not hasattr(args, "backend"):
+        args.backend = default_backend
     if args.jobs < 1:
         raise SystemExit("--jobs must be >= 1")
     if args.timeout < 0:
@@ -408,30 +621,52 @@ def parse_args(argv: Optional[List[str]], description: str) -> argparse.Namespac
     return args
 
 
-def print_plan(title: str, args: argparse.Namespace, planned: List[Spec], skipped: List[Tuple[Spec, str]], listed: int) -> None:
+def print_plan(
+    title: str,
+    args: argparse.Namespace,
+    planned: List[Spec],
+    skipped: List[Tuple[Spec, str]],
+    listed: int,
+) -> None:
+    ablations = []
+    if args.no_m1:
+        ablations.append("w/o_M1")
+    if args.no_m2_skills:
+        ablations.append("w/o_M2")
+    if args.no_m3:
+        ablations.append("w/o_M3")
     print(f"=== {title} ===", flush=True)
     print(f"dataset   : {args.dataset}", flush=True)
     print(f"distro    : {args.distro}", flush=True)
+    print(f"backend   : {args.backend}", flush=True)
     print(f"jobs      : {args.jobs}", flush=True)
     print(f"timeout   : {budget_phrase(args.timeout) if args.timeout else 'none'}", flush=True)
     print(f"skip      : {args.skip}", flush=True)
-    print(f"model     : {args.model or '(SDK default)'}", flush=True)
+    print(f"model     : {args.model or '(SDK default / DeepSeek-V4-Flash)'}", flush=True)
+    print(f"modules   : {'full (M1 + M2 + M3)' if not ablations else 'ablated (' + ', '.join(ablations) + ')'}", flush=True)
     print(f"listed    : {listed}  RUN: {len(planned)}  SKIP: {len(skipped)}", flush=True)
     for spec in planned:
         print(f"{'RUN':<8}{spec.bug_id:<22}{spec.distro:<10}{spec.arch}", flush=True)
     for spec, reason in skipped:
         print(f"{'SKIP':<8}{spec.bug_id:<22}{spec.distro:<10}{reason}", flush=True)
     if args.dry_run:
-        print("dry-run: no checkout, no agent", flush=True)
+        print("dry-run: no checkout, no compilation, no QEMU, no agent", flush=True)
 
 
-def run_batch(title: str, argv: Optional[List[str]], runner: Runner) -> int:
+def run_batch(
+    title: str,
+    argv: Optional[List[str]],
+    runner: Optional[Runner] = None,
+    *,
+    allow_backend_flag: bool = False,
+    default_backend: str = "claude",
+) -> int:
     try:
         sys.stdout.reconfigure(line_buffering=True)
         sys.stderr.reconfigure(line_buffering=True)
     except Exception:
         pass
-    args = parse_args(argv, title)
+    args = parse_args(argv, title, allow_backend_flag=allow_backend_flag, default_backend=default_backend)
     dataset = args.dataset.expanduser()
     if not dataset.is_file():
         raise SystemExit(f"dataset not found: {dataset}")
@@ -441,12 +676,8 @@ def run_batch(title: str, argv: Optional[List[str]], runner: Runner) -> int:
     if args.bug_id:
         specs = [spec for spec in specs if spec.bug_id == args.bug_id]
         if not specs:
-            raise SystemExit(
-                f"{args.bug_id} has no {args.distro} target_tag in {args.dataset}"
-            )
-    if args.limit and args.limit > 0:
-        # limit applies after skip, below
-        pass
+            raise SystemExit(f"{args.bug_id} has no {args.distro} target_tag in {args.dataset}")
+
     rows = ledger_rows(args.distro)
     planned: List[Spec] = []
     skipped: List[Tuple[Spec, str]] = []
@@ -465,6 +696,10 @@ def run_batch(title: str, argv: Optional[List[str]], runner: Runner) -> int:
             print("nothing to run", flush=True)
         return 0
 
+    eff_runner: Runner = runner or (
+        lambda idx, sp, a, b, lg: run_driftkaller_one(idx, sp, a, b, lg, backend=a.backend)
+    )
+
     logs = log_dir_for(args.distro, args.log_dir)
     board = LiveBoard(total=len(planned), jobs=args.jobs, title=title)
     if skipped:
@@ -481,9 +716,9 @@ def run_batch(title: str, argv: Optional[List[str]], runner: Runner) -> int:
     board.enter()
     interrupted = False
     try:
-        with ThreadPoolExecutor(max_workers=args.jobs, thread_name_prefix="repair") as pool:
+        with ThreadPoolExecutor(max_workers=args.jobs, thread_name_prefix="driftkaller") as pool:
             pending = {
-                pool.submit(runner, idx, spec, args, board, logs): spec
+                pool.submit(eff_runner, idx, spec, args, board, logs): spec
                 for idx, spec in enumerate(planned, start=1)
             }
             while pending:
@@ -521,231 +756,3 @@ def run_batch(title: str, argv: Optional[List[str]], runner: Runner) -> int:
     if nfail:
         return 2
     return 0
-
-
-def prepare_and_check(spec: Spec, args: argparse.Namespace, board: LiveBoard, index: int) -> None:
-    """Checkout the downstream tree. The agent compiles and boots it."""
-    board.begin_bug(index, spec)
-    if stop_event.is_set():
-        raise InterruptedError("stopped before checkout")
-    board.update(spec.key, phase="checkout")
-    checkout_tree(spec, args.dataset)
-    board.update(spec.key, phase="agent", tool="agent")
-
-
-_RUN_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
-# Case-sensitive on purpose: boot prints "kasan: KernelAddressSanitizer initialized".
-_KASAN_TITLE_RE = re.compile(r"BUG: KASAN:|KASAN: (?!KernelAddressSanitizer)")
-_OOPS_HEADER_RE = re.compile(
-    r"general protection fault|BUG: unable to handle|Unable to handle kernel|"
-    r"kernel BUG at |Oops:"
-)
-_REPORT_END_RE = re.compile(r"---\[ end trace|={20,}")
-_REPORT_LINE_CAP = 400
-
-
-def copy_trajectory(src: Path | None, dest: Path) -> None:
-    """Copy the agent's own session file into the run directory."""
-    if src is None or not src.is_file() or src.stat().st_size == 0:
-        return
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_suffix(dest.suffix + ".tmp")
-    shutil.copyfile(src, tmp)
-    os.replace(tmp, dest)
-
-
-def _kasan_stack(text: str) -> str:
-    """Return one KASAN report, from its title through the closing marker.
-
-    The boot line "kasan: KernelAddressSanitizer initialized" is not a report.
-    A report ends at "---[ end trace" or the closing "====" banner. The 80-line
-    cut dropped the rest of a long Call Trace.
-    """
-    lines = text.splitlines()
-    start = next((i for i, line in enumerate(lines) if _KASAN_TITLE_RE.search(line)), None)
-    if start is None:
-        return ""
-    begin = start
-    if start > 0 and _OOPS_HEADER_RE.search(lines[start - 1]):
-        begin = start - 1
-    while begin > 0 and _REPORT_END_RE.search(lines[begin - 1]):
-        begin -= 1
-    end = min(len(lines), begin + _REPORT_LINE_CAP) - 1
-    for j in range(start + 1, min(len(lines), begin + _REPORT_LINE_CAP)):
-        if _REPORT_END_RE.search(lines[j]):
-            end = j
-            break
-    return "\n".join(lines[begin:end + 1]).rstrip() + "\n"
-
-
-def _inside(root: Path, path: Path) -> bool:
-    try:
-        path.resolve().relative_to(root.resolve())
-    except ValueError:
-        return False
-    return True
-
-
-def archive_success(spec: Spec) -> str:
-    """Copy the winning run into repro/ only when every check passes.
-
-    Returns a short note. On any mismatch, writes repro/NOT_COPIED.txt and
-    copies nothing else, so a wrong run is never presented as the bundle.
-    """
-    bug_dir = ROOT / "module2" / "runs" / spec.distro / spec.bug_id
-    repro = bug_dir / "repro"
-    claim = bug_dir / "success.json"
-
-    def refuse(reason: str) -> str:
-        repro.mkdir(parents=True, exist_ok=True)
-        for child in list(repro.iterdir()):
-            if child.name == "NOT_COPIED.txt":
-                continue
-            if child.is_file():
-                child.unlink()
-        (repro / "NOT_COPIED.txt").write_text(reason + "\n", encoding="utf-8")
-        return "repro not copied: " + reason
-
-    if not claim.is_file():
-        return refuse("success.json is missing")
-    try:
-        data = json.loads(claim.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return refuse("success.json is not JSON")
-    run_id = data.get("run_id") if isinstance(data, dict) else None
-    poc_rel = data.get("poc") if isinstance(data, dict) else None
-    if not isinstance(run_id, str) or not _RUN_ID_RE.match(run_id):
-        return refuse(f"run_id is not a single path segment: {run_id!r}")
-    if not isinstance(poc_rel, str) or poc_rel.startswith("/") or ".." in Path(poc_rel).parts:
-        return refuse(f"poc is not a relative path inside the bug directory: {poc_rel!r}")
-
-    run_dir = bug_dir / run_id
-    poc = bug_dir / poc_rel
-    config = ROOT / "dataset" / spec.distro / f"{spec.bug_id}_{spec.arch}" / ".config"
-    console = run_dir / "console.log"
-    argv = run_dir / "qemu-argv.txt"
-    boot = run_dir / "boot.json"
-    if not _inside(bug_dir, run_dir) or not _inside(bug_dir, poc):
-        return refuse("run_id or poc escapes the bug directory")
-    if not run_dir.is_dir():
-        return refuse(f"run directory does not exist: {run_id}")
-    missing = [str(path.relative_to(ROOT)) for path in (poc, config, console, argv, boot) if not path.is_file()]
-    if missing:
-        return refuse("missing " + ", ".join(missing))
-    console_text = console.read_text(encoding="utf-8", errors="replace")
-    stack = _kasan_stack(console_text)
-    if not stack:
-        return refuse(f"{console.relative_to(ROOT)} has no KASAN title")
-
-    if repro.exists():
-        shutil.rmtree(repro)
-    repro.mkdir()
-    shutil.copy2(poc, repro / poc.name)
-    shutil.copy2(config, repro / "config")
-    shutil.copy2(argv, repro / "qemu-argv.txt")
-    shutil.copy2(boot, repro / "boot.json")
-    shutil.copy2(console, repro / "console.log")
-    meta = run_dir / "meta.txt"
-    if meta.is_file():
-        shutil.copy2(meta, repro / "meta.txt")
-    (repro / "stack.txt").write_text(stack, encoding="utf-8")
-    (repro / "success.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return f"repro copied from {run_id}"
-
-
-def ledger_success(spec: Spec) -> str:
-    row = ledger_rows(spec.distro).get(spec.bug_id) or {}
-    return (row.get("adaptation_success") or "").strip().upper()
-
-
-def agent_deadline(started: float, timeout: int) -> Optional[float]:
-    return None if timeout <= 0 else started + timeout
-
-
-def should_close_ledger(spec: Spec) -> bool:
-    """The budget ran out and the agent has not recorded TRUE."""
-    return ledger_success(spec) != "TRUE" and not stop_event.is_set()
-
-
-def write_prose_log(path: Path, body: str) -> None:
-    """Best-effort transcript. The trajectory file is the durable record."""
-    if not body:
-        return
-    try:
-        path.write_text(body, encoding="utf-8")
-    except OSError:
-        pass
-
-
-def _stopped_before_agent(spec: Spec, started: float, board: LiveBoard, note: str) -> BugResult:
-    result = BugResult(spec, "interrupted", time.time() - started, note)
-    board.finish_bug(result)
-    return result
-
-
-def run_one_agent(
-    index: int,
-    spec: Spec,
-    args: argparse.Namespace,
-    board: LiveBoard,
-    logs: Path,
-    agent: str,
-    drive: Callable[[Path, float], Tuple[str, bool]],
-) -> BugResult:
-    """Checkout, then let drive() talk to one SDK.
-
-    drive(traj_path, started) returns (note, process_finished). The trajectory
-    file is a copy of that SDK's own session, written by drive(). Checkout
-    failures and a missing SDK return here, so the two runners cannot
-    disagree about those paths.
-    """
-    prep_started = time.time()
-    try:
-        prepare_and_check(spec, args, board, index)
-    except InterruptedError:
-        return _stopped_before_agent(spec, prep_started, board, "stopped before agent")
-    except Exception as exc:  # noqa: BLE001
-        result = BugResult(spec, "error", time.time() - prep_started, clip(str(exc), 200))
-        board.finish_bug(result)
-        return result
-    if stop_event.is_set():
-        return _stopped_before_agent(spec, prep_started, board, "stopped before agent")
-
-    started = time.time()
-    traj_path = logs / f"{spec.bug_id}.trajectory.jsonl"
-    try:
-        note, ok_process = drive(traj_path, started)
-    except ImportError as exc:
-        note = f"{agent} SDK is not installed ({exc})"
-        result = BugResult(spec, "error", time.time() - started, clip(note, 200))
-        board.finish_bug(result)
-        return result
-    except Exception as exc:  # noqa: BLE001
-        note = clip(str(exc), 200)
-        ok_process = False
-    else:
-        note = clip(note, 160)
-    return finish_from_ledger(spec, started, board, note, ok_process)
-
-
-def finish_from_ledger(spec: Spec, started: float, board: LiveBoard, note: str, ok_process: bool) -> BugResult:
-    """ok is a repaired PoC (ledger TRUE). FALSE and a crashed agent are fail."""
-    success = ledger_success(spec)
-    if success == "TRUE":
-        archived = archive_success(spec)
-        note = f"{note} | {archived}".strip(" |") if note else archived
-        result = BugResult(spec, "ok", time.time() - started, note or success, success)
-    elif success == "FALSE":
-        result = BugResult(spec, "fail", time.time() - started, note or success, success)
-    elif stop_event.is_set():
-        result = BugResult(spec, "interrupted", time.time() - started, "interrupted", success)
-    else:
-        result = BugResult(
-            spec,
-            "error",
-            time.time() - started,
-            note or ("agent failed before a ledger row" if not ok_process else "agent finished without a ledger row"),
-            success,
-        )
-    board.finish_bug(result)
-    return result

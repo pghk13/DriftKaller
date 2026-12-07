@@ -1,8 +1,12 @@
-# Trees Module 0 already prepared. This file is the only path interface.
+# Kernel source trees prepared under dataset/ + Global Resource-Config Mapping for Module 1.
 # See ../SKILL.md for field docs.
 
 output:
   json: ../runs/{distro}/{bug_id}/compile.json
+
+mapping: ../references/global_resource_config_map.json
+syzlang_dir: ../../syzkaller/sys/linux
+assets_root: ../../dataset/assets
 
 policy:
   default: ../references/kernel-compile-exp/default.yaml
@@ -20,4 +24,7 @@ distros:
     match: "{bug_id}_*"
   suse:
     root: ../dataset/suse
+    match: "{bug_id}_*"
+  linux:
+    root: ../dataset/linux
     match: "{bug_id}_*"

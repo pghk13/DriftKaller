@@ -13,6 +13,7 @@ then:
     - KALLSYMS_ALL
     - FTRACE
     - FUNCTION_TRACER
+    - FUNCTION_GRAPH_TRACER
     - DYNAMIC_FTRACE
     # amd64 default machine attaches e1000. Distro configs ship E1000=m, and the
     # tiny initrd plus the shared rootfs have no matching .ko, so the guest never
@@ -35,11 +36,11 @@ then:
     # options empty instead of adding key material to the tree.
     - SYSTEM_TRUSTED_KEYS
     - SYSTEM_REVOCATION_KEYS
-  skip_if: built
+  skip_if: built_and_configs_satisfied
 do_not:
-  - Do not replace the tree's .config; reuse the distro default it already carries.
-  - Do not rebuild a tree that already has vmlinux and the arch boot image.
-  - Do not enable extra configs beyond this list on the first build.
+  - Do not replace the tree's .config with an upstream syzbot .config; adapt from the distro default .config.
+  - Do not alter string or integer configuration options during PoC requirement enablement.
 validate:
   - vmlinux exists
   - arch boot image exists
+  - inferred PoC boolean and tristate options enabled

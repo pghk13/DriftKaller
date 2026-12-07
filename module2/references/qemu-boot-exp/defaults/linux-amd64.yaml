@@ -9,8 +9,11 @@ vm:
   net_device: e1000,netdev=net0
 initrd: tiny-boot-dev.cpio
 cmdline:
+  - earlyprintk=serial
   - console=ttyS0
   - root=/dev/sda
+  - systemd.show_status=1
+  - systemd.log_target=console
 image:
   file: ../dataset/images/linux-amd64.img
   sshkey: ../dataset/images/linux-amd64.img.key

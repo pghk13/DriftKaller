@@ -1,8 +1,7 @@
 # qemu-boot-exp
 
-A module1 experience pack (`references/qemu-boot-exp/`). The YAML here is the
-**machine contract and the boot repairs**. How to invoke the tools is in
-[`../../SKILL.md`](../../SKILL.md); this file only documents the YAML.
+Module 2 experience-derived Skill Bank (`module2/references/qemu-boot-exp/`, Paper Sec. 4.3, Fig. 6–8).
+The YAML here defines the initial guest machine skeletons and the reusable boot-repair skills queried by `module2/tools/skill_bank.py` and updated by the **Skill Evolution Agent** in `module2/tools/qemu_adapter.py`. How to invoke the tools is in [`../../SKILL.md`](../../SKILL.md); this file documents the YAML schema.
 
 Match on `.config`, the current QEMU machine, and logs. Do not match on a distro name or a bug id. This is not a PoC runner or a crash classifier.
 

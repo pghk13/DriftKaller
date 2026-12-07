@@ -7,7 +7,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.1--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "e53fc232a65f7488ab75d03a5b95f06aaada7262"
@@ -41,7 +41,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.55.31--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "5c15c60e7be615f05a45cd905093a54b11f461bc"
@@ -58,11 +58,11 @@
     "05b9b39d8bdfe1a0861f": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.11.11-0"
+        "target_tag": "kernel-6.11.2-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "5784d9fcfd43bd853654bb80c87ef293b9e8e80a"
@@ -79,7 +79,7 @@
     "0c2508114d912a54ee79": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.11.11-0"
+        "target_tag": "kernel-6.11.1-0"
       },
       "suse": {
         "arch": "amd64",
@@ -104,14 +104,14 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.11--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "94824ac9a8aaf2fb3c54b4bdde842db80ffa555d"
       },
       "ubuntu": {
         "arch": "amd64",
-        "target_tag": "Ubuntu-5.15.0-144.155"
+        "target_tag": "Ubuntu-5.15.0-143.153"
       },
       "debian": {
         "arch": "amd64",
@@ -142,7 +142,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "a6ec83786ab9f13f25fb18166dee908845713a95"
@@ -151,7 +151,7 @@
     "16bcb127fb73baeecb14": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-5.16.20-0"
+        "target_tag": "kernel-5.16.14-0"
       },
       "suse": {
         "arch": "amd64",
@@ -249,11 +249,11 @@
     "24c0361074799d02c452": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.10.14-0"
+        "target_tag": "kernel-6.10.9-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "a6e9c391d45b5865b61e569146304cff72821a5d"
@@ -270,11 +270,11 @@
     "253cd2d2491df77c93ac": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.9.12-0"
+        "target_tag": "kernel-6.9.10-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-150600.23.14--sle15-sp6-updates"
       },
       "linux": {
         "fix_commit": "6ef09cdc5ba0f93826c09d810c141a8d103a80fc"
@@ -295,7 +295,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.8--sl-16.0-updates"
       },
       "linux": {
         "fix_commit": "4e9077638301816a7d73fa1e1b4c1db4a7e3b59c"
@@ -325,7 +325,7 @@
     "29c47e9e51895928698c": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.6.15-0"
+        "target_tag": "kernel-6.6.2-0"
       },
       "suse": {
         "arch": "amd64",
@@ -336,7 +336,7 @@
       },
       "ubuntu": {
         "arch": "amd64",
-        "target_tag": "Ubuntu-5.15.0-119.129"
+        "target_tag": "Ubuntu-5.15.0-117.127"
       }
     },
     "2cb5a6c573e98db598cc": {
@@ -351,7 +351,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160099.49--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "23d22f2f71768034d6ef86168213843fc49bf550"
@@ -402,7 +402,7 @@
     "33f23b49ac24f986c9e8": {
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-150600.6--SLE-15-SP6-Full-GM"
       },
       "linux": {
         "fix_commit": "9845664b9ee47ce7ee7ea93caf47d39a9d4552c4"
@@ -419,7 +419,7 @@
     "356aed408415a56543cd": {
       "fedora": {
         "arch": "arm64",
-        "target_tag": "kernel-6.17.13-0"
+        "target_tag": "kernel-6.17.5-0"
       },
       "suse": {
         "arch": "arm64",
@@ -436,7 +436,7 @@
     "3694e283cf5c40df6d14": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.9.12-0"
+        "target_tag": "kernel-6.9.4-0"
       },
       "suse": {
         "arch": "amd64",
@@ -474,11 +474,11 @@
     "3c010e21296f33a5dc16": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.11.11-0"
+        "target_tag": "kernel-6.11.2-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "d6c1b3599b2feb5c7291f5ac3a36e5fa7cedb234"
@@ -521,11 +521,11 @@
     "48b0652a95834717f190": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.17.13-0"
+        "target_tag": "kernel-6.17.7-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.7--sl-16.0-updates"
       },
       "linux": {
         "fix_commit": "3637d34b35b287ab830e66048841ace404382b67"
@@ -542,7 +542,7 @@
       },
       "suse": {
         "arch": "arm64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.55.28--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "8bd795fedb8450ecbef18eeadbd23ed8fc7630f5"
@@ -566,7 +566,7 @@
       },
       "ubuntu": {
         "arch": "amd64",
-        "target_tag": "Ubuntu-5.15.0-144.155"
+        "target_tag": "Ubuntu-5.15.0-144.154"
       }
     },
     "4d7cd7dd0ce1aa8d5c65": {
@@ -576,14 +576,14 @@
       },
       "suse": {
         "arch": "arm64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.11--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "0405d4b63d082861f4eaff9d39c78ee9dc34f845"
       },
       "ubuntu": {
         "arch": "arm64",
-        "target_tag": "Ubuntu-5.15.0-144.155"
+        "target_tag": "Ubuntu-5.15.0-143.153"
       },
       "debian": {
         "arch": "arm64",
@@ -593,7 +593,7 @@
     "4e6e7e4279d046613bc5": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.14.11-0"
+        "target_tag": "kernel-6.14.1-0"
       },
       "suse": {
         "arch": "amd64",
@@ -614,11 +614,11 @@
     "4fd66a69358fc15ae2ad": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.9.12-0"
+        "target_tag": "kernel-6.9.8-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "9f6958ba2e902f9820c594869bd710ba74b7c4c0"
@@ -631,18 +631,18 @@
     "51baee846ddab52d5230": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.6.15-0"
+        "target_tag": "kernel-6.6.11-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.55.44--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "af73483f4e8b6f5c68c9aa63257bdd929a9c194a"
       },
       "ubuntu": {
         "arch": "amd64",
-        "target_tag": "Ubuntu-5.15.0-95.105"
+        "target_tag": "Ubuntu-5.15.0-92.102"
       },
       "debian": {
         "arch": "amd64",
@@ -686,11 +686,11 @@
     "58c872f7790a4d2ac951": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.12.15-0"
+        "target_tag": "kernel-6.12.1-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.1--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "35f56c554eb1b56b77b3cf197a6b00922d49033d"
@@ -711,7 +711,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-150600.23.7--sle15-sp6-updates"
       },
       "linux": {
         "fix_commit": "4efaa5acf0a1d2b5947f98abb3acf8bfd966422b"
@@ -748,7 +748,7 @@
       },
       "ubuntu": {
         "arch": "amd64",
-        "target_tag": "Ubuntu-5.15.0-144.155"
+        "target_tag": "Ubuntu-5.15.0-143.153"
       },
       "debian": {
         "arch": "amd64",
@@ -758,11 +758,11 @@
     "5f8f3acdee1ec7a7ef7b": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.18.50-0"
+        "target_tag": "kernel-6.18.49-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160099.49--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "826af7fa62e347464b1b4e0ba2fe19a92438084f"
@@ -784,7 +784,7 @@
     "60f291a24acecb3c2bd5": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.2.16-0"
+        "target_tag": "kernel-6.2.2-1"
       },
       "suse": {
         "arch": "amd64",
@@ -805,11 +805,11 @@
     "621409285c4156a009b3": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.7.12-0"
+        "target_tag": "kernel-6.7.11-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "ded85b0c0edd8f45fec88783d7555a5b982449c1"
@@ -826,7 +826,7 @@
     "63d688f1d899c588fb71": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-5.17.15-0"
+        "target_tag": "kernel-5.17.2-0"
       },
       "linux": {
         "fix_commit": "eafc0a02391b7b36617b36c97c4b5d6832cf5e24"
@@ -843,11 +843,11 @@
     "65e940cfb8f99a97aca7": {
       "fedora": {
         "arch": "arm64",
-        "target_tag": "kernel-6.7.12-0"
+        "target_tag": "kernel-6.7.6-0"
       },
       "suse": {
         "arch": "arm64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-150600.6--SLE-15-SP6-Full-GM"
       },
       "linux": {
         "fix_commit": "731ab1f9828800df871c5a7ab9ffe965317d3f15"
@@ -881,18 +881,18 @@
     "683f8cb11b94b1824c77": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.14.11-0"
+        "target_tag": "kernel-6.14.2-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160099.49--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "5df5dafc171b90d0b8d51547a82657cd5a1986c7"
       },
       "ubuntu": {
         "arch": "amd64",
-        "target_tag": "Ubuntu-5.15.0-144.155"
+        "target_tag": "Ubuntu-5.15.0-143.153"
       },
       "debian": {
         "arch": "amd64",
@@ -936,11 +936,11 @@
     "6a93efb725385bc4b2e9": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.5.13-0"
+        "target_tag": "kernel-6.5.4-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.13.27--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "cade5397e5461295f3cb87880534b6a07cafa427"
@@ -970,11 +970,11 @@
     "6c6c08700f9480c41fe3": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.11.11-0"
+        "target_tag": "kernel-6.11.1-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "0e735a4c6137262bcefe45bb52fde7b1f5fc6c4d"
@@ -995,7 +995,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.4.0-160000.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "04317f4eb2aad312ad85c1a17ad81fe75f1f9bc7"
@@ -1016,7 +1016,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.55.19--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "f8654743a0e6909dc634cbfad6db6816f10f3399"
@@ -1037,7 +1037,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.4.0-160000.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "265e98f72bac6c41a4492d3e30a8e5fd22fe0779"
@@ -1109,7 +1109,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.4.0-160000.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "f10593ad9bc36921f623361c9e3dd96bd52d85ee"
@@ -1126,7 +1126,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.55.198--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "3e019d8a05a38abb5c85d4f1e85fda964610aa14"
@@ -1143,7 +1143,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.18--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "0d0777ccaa2d46609d05b66ba0096802a2746193"
@@ -1156,11 +1156,11 @@
     "84fe685c02cd112a2ac3": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.9.12-0"
+        "target_tag": "kernel-6.9.7-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "093d9603b60093a9aaae942db56107f6432a5dca"
@@ -1186,7 +1186,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.55.19--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "3c4f8333b582487a2d1e02171f1465531cde53e3"
@@ -1220,7 +1220,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.20--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "d13a3824bfd2b4774b671a75cf766a16637a0e67"
@@ -1280,7 +1280,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.5--sl-16.0-updates"
       },
       "linux": {
         "fix_commit": "4b1270902609ef0d935ed2faa2ea6d122bd148f5"
@@ -1340,7 +1340,7 @@
     "9ba7a8cdae0440edd57b": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.12.15-0"
+        "target_tag": "kernel-6.12.3-0"
       },
       "suse": {
         "arch": "amd64",
@@ -1366,7 +1366,7 @@
     "9ca7a12fd736d93e0232": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.1.18-0"
+        "target_tag": "kernel-6.1.1-0"
       },
       "suse": {
         "arch": "amd64",
@@ -1430,7 +1430,7 @@
     "a56aa983ce6a1bf12485": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.18.50-0"
+        "target_tag": "kernel-6.18.0-2"
       },
       "linux": {
         "fix_commit": "72262330f7b3ad2130e800cecf02adcce3c32c77"
@@ -1469,11 +1469,11 @@
     "aad58150cbc64ba41bdc": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.4.16-0"
+        "target_tag": "kernel-6.4.9-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.55.19--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "ea2b62f305893992156a798f665847e0663c9f41"
@@ -1494,7 +1494,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160099.49--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "9126d2754c5e5d1818765811a10af0a14cf1fa0a"
@@ -1520,7 +1520,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160099.32--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "2e8a12b82c40466204a832cf1a3ae9e9080710dc"
@@ -1576,7 +1576,7 @@
     "b72d86aa5df17ce74c60": {
       "fedora": {
         "arch": "arm64",
-        "target_tag": "kernel-6.10.14-0"
+        "target_tag": "kernel-6.10.6-0"
       },
       "suse": {
         "arch": "arm64",
@@ -1622,7 +1622,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "f1e1765aad7de7a8b8102044fc6a44684bc36180"
@@ -1665,11 +1665,11 @@
     "bbe84a4010eeea00982d": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.6.15-0"
+        "target_tag": "kernel-6.6.10-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-159998.55--SL-Micro-6.1"
       },
       "linux": {
         "fix_commit": "c95f919567d6f1914f13350af61a1b044ac85014"
@@ -1716,7 +1716,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.41--sl-16.0-updates"
       },
       "linux": {
         "fix_commit": "05a1fc5efdd8560f34a3af39c9cf1e1526cc3ddf"
@@ -1729,11 +1729,11 @@
     "bfde3bef047a81b8fde6": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.7.12-0"
+        "target_tag": "kernel-6.7.8-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "5ae1e9922bbdbaeb9cfbe91085ab75927488ac0f"
@@ -1763,7 +1763,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "333b4fd11e89b29c84c269123f871883a30be586"
@@ -1776,11 +1776,11 @@
     "c4b7aa0513823e2ea880": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.16.12-0"
+        "target_tag": "kernel-6.16.1-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.5--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "af0db3c1f898144846d4c172531a199bb3ca375d"
@@ -1793,7 +1793,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "18f547f3fc074500ab5d419cf482240324e73a7e"
@@ -1823,7 +1823,7 @@
     "ca8bf833622a1662745b": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-5.16.20-0"
+        "target_tag": "kernel-5.16.11-0"
       },
       "linux": {
         "fix_commit": "80912cef18f16f8fe59d1fb9548d4364342be360"
@@ -1853,11 +1853,11 @@
     "ce750e124675d4599449": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.8.12-0"
+        "target_tag": "kernel-6.8.1-0"
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.55.52--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "0a0b79ea55de8514e1750884e5fec77f9fdd01ee"
@@ -1878,7 +1878,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.4.0-160000.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "5f3fd772d152229d94602bca243fbb658068a597"
@@ -1925,7 +1925,7 @@
     "d79afb004be235636ee8": {
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-150600.23.14--sle15-sp6-updates"
       },
       "linux": {
         "fix_commit": "49ae997f8f0d5e268bbd271c5fd66166ce8287fe"
@@ -1955,7 +1955,7 @@
     "dc3b1cf9111ab5fe98e7": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.1.18-0"
+        "target_tag": "kernel-6.1.1-0"
       },
       "linux": {
         "fix_commit": "c53ed55cb275344086e32a7080a6b19cb183650b"
@@ -1976,7 +1976,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160099.49--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "34a500caf48c47d5171f4aa1f237da39b07c6157"
@@ -1997,7 +1997,7 @@
       },
       "suse": {
         "arch": "arm64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160000.41--sl-16.0-updates"
       },
       "linux": {
         "fix_commit": "a0075accbf0d76c2dad1ad3993d2e944505d99a0"
@@ -2014,14 +2014,14 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-6.4.0-slfo.1.4--SL-Micro-6.2"
       },
       "linux": {
         "fix_commit": "18685451fc4e546fc0e718580d32df3c0e5c8272"
       },
       "ubuntu": {
         "arch": "amd64",
-        "target_tag": "Ubuntu-5.15.0-119.129"
+        "target_tag": "Ubuntu-5.15.0-117.127"
       },
       "debian": {
         "arch": "amd64",
@@ -2031,7 +2031,7 @@
     "e836ff7133ac02be825f": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.1.18-0"
+        "target_tag": "kernel-6.1.1-0"
       },
       "linux": {
         "fix_commit": "8d824e69d9f3fa3121b2dda25053bae71e2460d2"
@@ -2048,7 +2048,7 @@
     "e918523f77e62790d6d9": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-5.16.20-0"
+        "target_tag": "kernel-5.16.11-0"
       },
       "linux": {
         "fix_commit": "6069da443bf65f513bb507bb21e2f87cfb1ad0b6"
@@ -2078,7 +2078,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.4.0-slfo.1.8--SL-Micro-6.2"
+        "target_tag": "rpm-5.14.21-150500.55.12--sle15-sp5-updates"
       },
       "linux": {
         "fix_commit": "47cfdc338d674d38f4b2f22b7612cc6a2763ba27"
@@ -2108,7 +2108,7 @@
     "f61594de72d6705aea03": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.2.16-0"
+        "target_tag": "kernel-6.2.3-0"
       },
       "linux": {
         "fix_commit": "e58a171d35e32e6e8c37cfe0e8a94406732a331f"
@@ -2142,7 +2142,7 @@
     "f8f3dfa4abc489e768a1": {
       "fedora": {
         "arch": "amd64",
-        "target_tag": "kernel-6.1.18-0"
+        "target_tag": "kernel-6.1.10-0"
       },
       "linux": {
         "fix_commit": "d3b7b4afd6b2c344eabf9cc26b8bfa903c164c7c"
@@ -2184,7 +2184,7 @@
       },
       "suse": {
         "arch": "amd64",
-        "target_tag": "rpm-6.12.0-160100.4--sl-16.1-updates"
+        "target_tag": "rpm-6.12.0-160099.49--sl-16.1-updates"
       },
       "linux": {
         "fix_commit": "e6ed54e86aae9e4f7286ce8d5c73780f91b48d1c"

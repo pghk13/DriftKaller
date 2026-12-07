@@ -39,6 +39,14 @@ skills:
     priority: 15
     log_hints:
       - "Inode-cache hash table"
+  - id: q35-ahci-to-piix-ide
+    file: boot/q35-ahci-to-piix-ide.yaml
+    failure_type: QEMU_BOOT
+    priority: 18
+    log_hints:
+      - "Unable to mount root fs"
+      - "VFS: Cannot open root device"
+      - "Waiting for root device"
   - id: virtio-blk-root-vda
     file: boot/virtio-blk-root-vda.yaml
     failure_type: QEMU_BOOT

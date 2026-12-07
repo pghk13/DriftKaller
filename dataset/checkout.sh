@@ -24,7 +24,7 @@ main() {
         ;;
       -h|--help)
         echo "usage: $0 [distro] <bug_id> [--force] [--dataset FILE]"
-        echo "distro: ubuntu debian fedora suse"
+        echo "distro: ubuntu debian fedora suse linux"
         exit 0
         ;;
       -*) echo "unknown option: $1" >&2; return 2 ;;
@@ -42,7 +42,7 @@ main() {
     echo "invalid bug_id: $bug_id" >&2
     return 2
   fi
-  dataset=$(cd "$here/../dataset" && pwd) || return 1
+  dataset=$here
   tag_args=()
   if [[ -n $dataset_file ]]; then
     tag_args+=(--dataset "$dataset_file")
@@ -180,6 +180,7 @@ write_distro_config() (
     debian) write_debian_config "$arch" "$dest" "$out" ;;
     fedora) write_fedora_config "$arch" "$dest" "$out" ;;
     suse) write_suse_config "$arch" "$dest" "$tag" "$out" ;;
+    linux) write_linux_config "$arch" "$dest" "$out" ;;
     *) echo "unknown distro $distro" >&2; return 1 ;;
   esac || return 1
   if ! grep -q '^CONFIG_[A-Z0-9_]*=' "$out"; then
@@ -281,6 +282,18 @@ write_suse_config() {
     echo "suse tag $tag has no ${cfg} shipping config" >&2
     return 1
   fi
+}
+
+write_linux_config() {
+  local arch=$1 dest=$2 out=$3
+  local syz_cfg=$dataset/assets/$bug_id/inputs/kernel.config
+  if [[ -s $syz_cfg ]]; then
+    cp "$syz_cfg" "$out"
+    return 0
+  fi
+  local karch=x86
+  [[ $arch != arm64 ]] || karch=arm64
+  make -C "$dest" ARCH="$karch" KCONFIG_CONFIG="$out" defconfig
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

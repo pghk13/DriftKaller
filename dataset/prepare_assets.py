@@ -273,6 +273,60 @@ def write_fix_diff(dataset: Path, bug_id: str, inputs: Path) -> str | None:
     return str(dest)
 
 
+def parse_upstream_qemu_settings(html: str, console_path: Path | None, arch: str | None) -> dict:
+    """Extract upstream syzbot QEMU settings when present in crash logs or bug page."""
+    eff_arch = arch or "amd64"
+    qemu_bin = "qemu-system-aarch64" if eff_arch == "arm64" else "qemu-system-x86_64"
+    settings: dict = {
+        "arch": eff_arch,
+        "qemu": qemu_bin,
+        "raw_command": None,
+        "machine": None,
+        "cpu": 2,
+        "mem": 2048,
+        "extra_devices": [],
+        "cmdline": [],
+    }
+    sources = [html]
+    if console_path and console_path.is_file():
+        sources.insert(0, console_path.read_text(errors="replace")[:200_000])
+    for text in sources:
+        cmd_match = re.search(r"(qemu-system-(?:x86_64|aarch64)\s+[^\n]+)", text)
+        if not cmd_match:
+            continue
+        raw_cmd = unescape(cmd_match.group(1)).strip()
+        settings["raw_command"] = raw_cmd
+        m_mach = re.search(r"-machine\s+([^\s]+)", raw_cmd)
+        if m_mach:
+            settings["machine"] = m_mach.group(1)
+        m_mem = re.search(r"-m\s+(\d+)", raw_cmd)
+        if m_mem:
+            settings["mem"] = int(m_mem.group(1))
+        m_smp = re.search(r"-smp\s+(\d+)", raw_cmd)
+        if m_smp:
+            settings["cpu"] = int(m_smp.group(1))
+        devs = re.findall(r"-device\s+([^\s]+)", raw_cmd)
+        if devs:
+            settings["extra_devices"] = devs
+        m_app = re.search(r'-append\s+"([^"]+)"|-append\s+\'([^\']+)\'', raw_cmd)
+        if m_app:
+            cmdline_str = m_app.group(1) or m_app.group(2) or ""
+            settings["cmdline"] = [tok for tok in cmdline_str.split() if not tok.startswith("root=")]
+        break
+    return settings
+
+
+def write_qemu_settings(html: str, inputs: Path, arch: str | None) -> str:
+    dest = inputs / "qemu_settings.json"
+    if dest.exists() and dest.stat().st_size > 0:
+        return str(dest)
+    console = inputs / "console.log.reference"
+    settings = parse_upstream_qemu_settings(html, console if console.is_file() else None, arch)
+    inputs.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(settings, indent=2, sort_keys=True) + "\n")
+    return str(dest)
+
+
 def prepare_one(url: str, root: Path, dataset: Path) -> dict:
     bug_id = bug_id_from_url(url)
     html = fetch_text(url)
@@ -295,11 +349,13 @@ def prepare_one(url: str, root: Path, dataset: Path) -> dict:
         saved["repro.c_from"] = "syzbot"
     diff = write_fix_diff(dataset, bug_id, inputs)
     saved["fix.diff"] = diff
+    detected_arch = arch_of(html)
+    saved["qemu_settings.json"] = write_qemu_settings(html, inputs, detected_arch)
     meta = {
         "bug_url": url,
         "extid": bug_id,
         "title": title_of(html),
-        "arch": arch_of(html),
+        "arch": detected_arch,
         "inputs": saved,
     }
     workspace.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,396 @@
+{
+  "version": "1.0",
+  "description": "Global Resource-Config Mapping M : R -> C linking Syzkaller initialization routine & Syzlang resources to dependent Linux kernel CONFIG_* options and prerequisites (Paper Sec. 4.2, Fig. 3).",
+  "resources": {
+    "netns": {
+      "source_paths": ["net/core/net_namespace.c", "kernel/nsproxy.c"],
+      "configs": ["NAMESPACES", "NET", "NET_NS"],
+      "syzlang_resources": ["fd_namespace", "netns"],
+      "patterns": ["\\bCLONE_NEWNET\\b", "\\binitialize_netdevices\\b"]
+    },
+    "userns": {
+      "source_paths": ["kernel/user_namespace.c"],
+      "configs": ["NAMESPACES", "USER_NS"],
+      "syzlang_resources": ["fd_userns"],
+      "patterns": ["\\bCLONE_NEWUSER\\b", "/proc/(?:self|[0-9]+)/(?:uid_map|gid_map|setgroups)"]
+    },
+    "mntns": {
+      "source_paths": ["fs/namespace.c"],
+      "configs": ["NAMESPACES"],
+      "syzlang_resources": ["fd_mntns"],
+      "patterns": ["\\bCLONE_NEWNS\\b", "\\bpivot_root\\b"]
+    },
+    "pidns": {
+      "source_paths": ["kernel/pid_namespace.c"],
+      "configs": ["NAMESPACES", "PID_NS"],
+      "syzlang_resources": ["fd_pidns"],
+      "patterns": ["\\bCLONE_NEWPID\\b"]
+    },
+    "ipcns": {
+      "source_paths": ["ipc/namespace.c"],
+      "configs": ["NAMESPACES", "SYSVIPC", "POSIX_MQUEUE", "IPC_NS"],
+      "syzlang_resources": ["fd_ipcns"],
+      "patterns": ["\\bCLONE_NEWIPC\\b", "\\b(?:shmget|msgget|semget|mq_open)\\b", "__NR_(?:shmget|msgget|semget|mq_open)"]
+    },
+    "utsns": {
+      "source_paths": ["kernel/utsname.c"],
+      "configs": ["NAMESPACES", "UTS_NS"],
+      "syzlang_resources": ["fd_utsns"],
+      "patterns": ["\\bCLONE_NEWUTS\\b"]
+    },
+    "cgroupns": {
+      "source_paths": ["kernel/cgroup/namespace.c", "kernel/cgroup/cgroup.c"],
+      "configs": ["NAMESPACES", "CGROUPS", "CGROUP_BPF", "MEMCG", "CGROUP_SCHED"],
+      "syzlang_resources": ["fd_cgroup"],
+      "patterns": ["\\bCLONE_NEWCGROUP\\b", "\\bcgroup2?\\b", "setup_cgroups", "/cgroup"]
+    },
+    "tun": {
+      "source_paths": ["drivers/net/tun.c"],
+      "configs": ["NET", "INET", "IPV6", "NETDEVICES", "NET_CORE", "TUN"],
+      "syzlang_resources": ["fd_tun"],
+      "patterns": ["/dev/net/tun", "\\bTUNSETIFF\\b", "\\bIFF_TUN\\b", "\\bIFF_TAP\\b", "initialize_tun", "\"syz_tun\""]
+    },
+    "veth": {
+      "source_paths": ["drivers/net/veth.c"],
+      "configs": ["NET", "INET", "NETDEVICES", "NET_CORE", "VETH", "NET_VETH"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"veth[0-9_]*\"", "\\bnet_add_veth\\b", "IFLA_INFO_KIND.*veth"]
+    },
+    "batadv": {
+      "source_paths": ["net/batman-adv/main.c"],
+      "configs": ["NET", "INET", "NETDEVICES", "CRC16", "LIBCRC32C", "BATMAN_ADV", "BATMAN_ADV_BATMAN_V", "BATMAN_ADV_BLA", "BATMAN_ADV_DAT", "BATMAN_ADV_NC", "BATMAN_ADV_MCAST"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"batadv[0-9_]*\"", "\"batman[_-]adv\"", "\\bBATADV_\\w+"]
+    },
+    "bridge": {
+      "source_paths": ["net/bridge/br.c"],
+      "configs": ["NET", "INET", "NETDEVICES", "STP", "LLC", "BRIDGE", "BRIDGE_IGMP_SNOOPING", "BRIDGE_VLAN_FILTERING"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"bridge[0-9_]*\"", "\"br[0-9]+\"", "\\bSIOCBRADDBR\\b", "net_add_bridge"]
+    },
+    "bond": {
+      "source_paths": ["drivers/net/bonding/bond_main.c"],
+      "configs": ["NET", "INET", "NETDEVICES", "NET_CORE", "BONDING"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"bond[0-9_]*\"", "net_add_bond"]
+    },
+    "team": {
+      "source_paths": ["drivers/net/team/team.c"],
+      "configs": ["NET", "INET", "NETDEVICES", "NET_TEAM", "NET_TEAM_MODE_BROADCAST", "NET_TEAM_MODE_ROUNDROBIN", "NET_TEAM_MODE_RANDOM", "NET_TEAM_MODE_ACTIVEBACKUP", "NET_TEAM_MODE_LOADBALANCE"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"team[0-9_]*\"", "net_add_team"]
+    },
+    "vlan": {
+      "source_paths": ["net/8021q/vlan.c"],
+      "configs": ["NET", "NETDEVICES", "VLAN_8021Q"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"vlan[0-9_]*\"", "\\bETH_P_8021Q\\b", "\\bETH_P_8021AD\\b"]
+    },
+    "macvlan": {
+      "source_paths": ["drivers/net/macvlan.c", "drivers/net/macvtap.c"],
+      "configs": ["NET", "NETDEVICES", "NET_CORE", "MACVLAN", "MACVTAP"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"macvlan[0-9_]*\"", "\"macvtap[0-9_]*\""]
+    },
+    "ipvlan": {
+      "source_paths": ["drivers/net/ipvlan/ipvlan_main.c"],
+      "configs": ["NET", "INET", "IPV6", "NETDEVICES", "IPVLAN", "IPVTAP"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"ipvlan[0-9_]*\"", "\"ipvtap[0-9_]*\""]
+    },
+    "vxlan": {
+      "source_paths": ["drivers/net/vxlan/vxlan_core.c"],
+      "configs": ["NET", "INET", "IPV6", "NETDEVICES", "NET_UDP_TUNNEL", "VXLAN"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"vxlan[0-9_]*\""]
+    },
+    "geneve": {
+      "source_paths": ["drivers/net/geneve.c"],
+      "configs": ["NET", "INET", "IPV6", "NETDEVICES", "NET_UDP_TUNNEL", "GENEVE"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"geneve[0-9_]*\""]
+    },
+    "wireguard": {
+      "source_paths": ["drivers/net/wireguard/main.c"],
+      "configs": ["NET", "INET", "IPV6", "NETDEVICES", "NET_UDP_TUNNEL", "CRYPTO", "WIREGUARD"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"wg[0-9]+\"", "\"wireguard\""]
+    },
+    "ip_tunnels": {
+      "source_paths": ["net/ipv4/ipip.c", "net/ipv4/ip_gre.c", "net/ipv6/sit.c", "net/ipv6/ip6_tunnel.c", "net/ipv6/ip6_gre.c"],
+      "configs": ["NET", "INET", "IPV6", "NETDEVICES", "NET_IP_TUNNEL", "NET_IPIP", "NET_IPGRE_DEMUX", "NET_IPGRE", "IPV6_SIT", "IPV6_TUNNEL", "IPV6_GRE"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"(?:ipip|gre|gretap|erspan|sit|ip6tnl|ip6gre|ip6gretap)[0-9_]*\""]
+    },
+    "dummy_nlmon": {
+      "source_paths": ["drivers/net/dummy.c", "drivers/net/nlmon.c"],
+      "configs": ["NET", "NETDEVICES", "NET_CORE", "DUMMY", "NLMON"],
+      "syzlang_resources": ["devnames"],
+      "patterns": ["\"dummy[0-9_]*\"", "\"nlmon[0-9_]*\""]
+    },
+    "can": {
+      "source_paths": ["net/can/af_can.c", "drivers/net/can/vcan.c", "drivers/net/can/vxcan.c"],
+      "configs": ["NET", "CAN", "CAN_RAW", "CAN_BCM", "CAN_GW", "CAN_ISOTP", "CAN_J1939", "CAN_DEV", "CAN_VCAN", "CAN_VXCAN"],
+      "syzlang_resources": ["sock_can", "devnames"],
+      "patterns": ["\\bAF_CAN\\b", "\\bPF_CAN\\b", "\"vcan[0-9_]*\"", "\"vxcan[0-9_]*\""]
+    },
+    "packet_socket": {
+      "source_paths": ["net/packet/af_packet.c"],
+      "configs": ["NET", "PACKET", "PACKET_DIAG"],
+      "syzlang_resources": ["sock_packet"],
+      "patterns": ["\\bAF_PACKET\\b", "\\bPF_PACKET\\b", "linux/if_packet\\.h", "\\bPACKET_(?:RX_RING|TX_RING|FANOUT|VERSION)\\b"]
+    },
+    "netlink_socket": {
+      "source_paths": ["net/netlink/af_netlink.c", "net/core/rtnetlink.c"],
+      "configs": ["NET", "NETLINK_DIAG"],
+      "syzlang_resources": ["sock_netlink"],
+      "patterns": ["\\bAF_NETLINK\\b", "\\bPF_NETLINK\\b", "\\bNETLINK_(?:ROUTE|GENERIC|NETFILTER|XFRM|SOCK_DIAG|CRYPTO|AUDIT|FIB_LOOKUP)\\b"]
+    },
+    "netfilter_nftables": {
+      "source_paths": ["net/netfilter/nf_tables_api.c", "net/ipv4/netfilter/ip_tables.c"],
+      "configs": ["NET", "INET", "IPV6", "NETFILTER", "NETFILTER_ADVANCED", "NF_CONNTRACK", "NF_NAT", "NF_TABLES", "NF_TABLES_INET", "NF_TABLES_IPV4", "NF_TABLES_IPV6", "NF_TABLES_ARP", "NF_TABLES_NETDEV", "NF_TABLES_BRIDGE", "NFT_CT", "NFT_NAT", "NFT_MASQ", "NFT_REDIR", "NFT_COMPAT", "NETFILTER_XTABLES", "IP_NF_IPTABLES", "IP6_NF_IPTABLES"],
+      "syzlang_resources": ["sock_nl_netfilter"],
+      "patterns": ["\\bNETLINK_NETFILTER\\b", "\\bNFNL_SUBSYS_\\w+", "\\bIPT_SO_SET_REPLACE\\b", "\\bNFT_MSG_\\w+", "nf_tables"]
+    },
+    "xfrm": {
+      "source_paths": ["net/xfrm/xfrm_user.c", "net/key/af_key.c"],
+      "configs": ["NET", "INET", "IPV6", "XFRM", "XFRM_USER", "XFRM_INTERFACE", "XFRM_SUB_POLICY", "XFRM_MIGRATE", "NET_KEY", "INET_ESP", "INET_AH", "INET6_ESP", "INET6_AH"],
+      "syzlang_resources": ["sock_nl_xfrm", "sock_key"],
+      "patterns": ["\\bNETLINK_XFRM\\b", "\\bAF_KEY\\b", "\\bPF_KEY\\b", "\\bXFRM_MSG_\\w+", "\"xfrm[0-9_]*\""]
+    },
+    "tc_sched": {
+      "source_paths": ["net/sched/sch_api.c", "net/sched/cls_api.c", "net/sched/act_api.c"],
+      "configs": ["NET", "NET_SCHED", "NET_CLS", "NET_CLS_ACT", "NET_SCH_HTB", "NET_SCH_HFSC", "NET_SCH_PRIO", "NET_SCH_SFQ", "NET_SCH_TBF", "NET_SCH_NETEM", "NET_SCH_INGRESS", "NET_SCH_FQ_CODEL", "NET_SCH_CAKE", "NET_SCH_TAPRIO", "NET_SCH_ETF", "NET_CLS_BPF", "NET_CLS_FLOWER", "NET_CLS_U32", "NET_CLS_MATCHALL", "NET_ACT_GACT", "NET_ACT_MIRRED", "NET_ACT_VLAN", "NET_ACT_BPF"],
+      "syzlang_resources": ["sock_nl_route"],
+      "patterns": ["\\bRTM_(?:NEWQDISC|DELQDISC|NEWTCLASS|NEWTFILTER|NEWACTION)\\b", "\\bTCA_KIND\\b"]
+    },
+    "sctp": {
+      "source_paths": ["net/sctp/socket.c"],
+      "configs": ["NET", "INET", "IPV6", "CRYPTO", "LIBCRC32C", "IP_SCTP"],
+      "syzlang_resources": ["sock_sctp"],
+      "patterns": ["\\bIPPROTO_SCTP\\b", "\\bSOL_SCTP\\b"]
+    },
+    "dccp": {
+      "source_paths": ["net/dccp/proto.c"],
+      "configs": ["NET", "INET", "IPV6", "IP_DCCP"],
+      "syzlang_resources": ["sock_dccp"],
+      "patterns": ["\\bIPPROTO_DCCP\\b", "\\bSOCK_DCCP\\b", "\\bSOL_DCCP\\b"]
+    },
+    "mptcp": {
+      "source_paths": ["net/mptcp/protocol.c"],
+      "configs": ["NET", "INET", "IPV6", "MPTCP", "MPTCP_IPV6"],
+      "syzlang_resources": ["sock_mptcp"],
+      "patterns": ["\\bIPPROTO_MPTCP\\b", "0x106\\b"]
+    },
+    "tipc": {
+      "source_paths": ["net/tipc/socket.c"],
+      "configs": ["NET", "INET", "TIPC", "TIPC_MEDIA_UDP"],
+      "syzlang_resources": ["sock_tipc"],
+      "patterns": ["\\bAF_TIPC\\b", "\\bPF_TIPC\\b"]
+    },
+    "rds": {
+      "source_paths": ["net/rds/af_rds.c"],
+      "configs": ["NET", "INET", "RDS", "RDS_TCP"],
+      "syzlang_resources": ["sock_rds"],
+      "patterns": ["\\bAF_RDS\\b", "\\bPF_RDS\\b"]
+    },
+    "smc": {
+      "source_paths": ["net/smc/af_smc.c"],
+      "configs": ["NET", "INET", "INFINIBAND", "SMC", "SMC_DIAG"],
+      "syzlang_resources": ["sock_smc"],
+      "patterns": ["\\bAF_SMC\\b", "\\bPF_SMC\\b", "\\bIPPROTO_SMC\\b"]
+    },
+    "vsock": {
+      "source_paths": ["net/vmw_vsock/af_vsock.c", "drivers/vhost/vsock.c"],
+      "configs": ["NET", "VSOCKETS", "VSOCKETS_LOOPBACK", "VIRTIO_VSOCKETS", "VIRTIO_VSOCKETS_COMMON", "VHOST_VSOCK"],
+      "syzlang_resources": ["sock_vsock", "fd_vhost_vsock"],
+      "patterns": ["\\bAF_VSOCK\\b", "\\bPF_VSOCK\\b", "/dev/vhost-vsock"]
+    },
+    "qrtr": {
+      "source_paths": ["net/qrtr/af_qrtr.c"],
+      "configs": ["NET", "QRTR", "QRTR_TUN"],
+      "syzlang_resources": ["sock_qrtr"],
+      "patterns": ["\\bAF_QIPCRTR\\b", "/dev/qrtr-tun"]
+    },
+    "nfc": {
+      "source_paths": ["net/nfc/af_nfc.c", "drivers/nfc/virtual_ncidev.c"],
+      "configs": ["NET", "NFC", "NFC_NCI", "NFC_HCI", "NFC_LLCP", "NFC_DIGITAL", "NFC_VIRTUAL_NCI"],
+      "syzlang_resources": ["sock_nfc", "fd_nfc"],
+      "patterns": ["\\bAF_NFC\\b", "/dev/virtual_nci"]
+    },
+    "amateur_radio_llc": {
+      "source_paths": ["net/ax25/af_ax25.c", "net/rose/af_rose.c", "net/netrom/af_netrom.c", "net/llc/af_llc.c"],
+      "configs": ["NET", "HAMRADIO", "AX25", "NETROM", "ROSE", "LLC", "LLC2"],
+      "syzlang_resources": ["sock_ax25", "sock_rose", "sock_netrom", "sock_llc"],
+      "patterns": ["\\bAF_(?:AX25|ROSE|NETROM|LLC)\\b"]
+    },
+    "bluetooth_vhci": {
+      "source_paths": ["net/bluetooth/af_bluetooth.c", "drivers/bluetooth/hci_vhci.c"],
+      "configs": ["NET", "BT", "BT_BREDR", "BT_RFCOMM", "BT_BNEP", "BT_HIDP", "BT_LE", "BT_ISO", "BT_HCIVHCI"],
+      "syzlang_resources": ["sock_bt", "fd_bt_vhci"],
+      "patterns": ["\\bAF_BLUETOOTH\\b", "\\bPF_BLUETOOTH\\b", "/dev/vhci", "initialize_vhci"]
+    },
+    "wifi_hwsim": {
+      "source_paths": ["net/wireless/nl80211.c", "net/mac80211/main.c", "drivers/net/wireless/virtual/mac80211_hwsim.c"],
+      "configs": ["NET", "WIRELESS", "CFG80211", "MAC80211", "WLAN", "WLAN_VENDOR_ADMTEK", "MAC80211_HWSIM"],
+      "syzlang_resources": ["sock_nl_nl80211"],
+      "patterns": ["\"nl80211\"", "\"hwsim[0-9]*\"", "initialize_wifi_devices", "\\bNL80211_CMD_\\w+"]
+    },
+    "ieee802154": {
+      "source_paths": ["net/ieee802154/socket.c", "net/mac802154/main.c", "drivers/net/ieee802154/mac802154_hwsim.c"],
+      "configs": ["NET", "IEEE802154", "IEEE802154_SOCKET", "IEEE802154_6LOWPAN", "MAC802154", "IEEE802154_DRIVERS", "IEEE802154_HWSIM"],
+      "syzlang_resources": ["sock_ieee802154"],
+      "patterns": ["\\bAF_IEEE802154\\b", "mac802154_hwsim", "initialize_ieee802154"]
+    },
+    "usb_virtual": {
+      "source_paths": ["drivers/usb/usbip/vhci_hcd.c", "drivers/usb/gadget/udc/dummy_hcd.c", "drivers/usb/gadget/legacy/raw_gadget.c"],
+      "configs": ["USB_SUPPORT", "USB", "USB_GADGET", "USB_DUMMY_HCD", "USB_RAW_GADGET", "USBIP_CORE", "USBIP_VHCI_HCD"],
+      "syzlang_resources": ["fd_usb"],
+      "patterns": ["/dev/raw-gadget", "\\bsyz_usb_connect\\b", "vhci_hcd", "dummy_udc"]
+    },
+    "bpf": {
+      "source_paths": ["kernel/bpf/syscall.c", "kernel/bpf/verifier.c"],
+      "configs": ["BPF", "BPF_SYSCALL", "BPF_JIT", "NET_CLS_BPF", "NET_ACT_BPF", "CGROUP_BPF", "BPF_EVENTS"],
+      "syzlang_resources": ["fd_bpf_map", "fd_bpf_prog", "fd_bpf_link", "fd_btf"],
+      "patterns": ["\\b__NR_bpf\\b", "\\bSYS_bpf\\b", "\\bBPF_(?:MAP_CREATE|PROG_LOAD|BTF_LOAD|LINK_CREATE)\\b", "syz_bpf_prog_load"]
+    },
+    "io_uring": {
+      "source_paths": ["io_uring/io_uring.c", "fs/io_uring.c"],
+      "configs": ["IO_URING"],
+      "syzlang_resources": ["fd_io_uring"],
+      "patterns": ["\\b__NR_io_uring_(?:setup|enter|register)\\b", "\\bio_uring_setup\\b", "syz_io_uring_setup"]
+    },
+    "userfaultfd": {
+      "source_paths": ["fs/userfaultfd.c"],
+      "configs": ["USERFAULTFD"],
+      "syzlang_resources": ["fd_uffd"],
+      "patterns": ["\\b__NR_userfaultfd\\b", "/dev/userfaultfd", "\\bUFFDIO_\\w+"]
+    },
+    "fuse": {
+      "source_paths": ["fs/fuse/dev.c", "fs/fuse/inode.c"],
+      "configs": ["FUSE_FS", "CUSE", "VIRTIO_FS"],
+      "syzlang_resources": ["fd_fuse"],
+      "patterns": ["/dev/fuse", "/dev/cuse", "\"fuse\"", "\"fuseblk\""]
+    },
+    "binfmt_misc": {
+      "source_paths": ["fs/binfmt_misc.c"],
+      "configs": ["BINFMT_MISC"],
+      "syzlang_resources": ["fd_binfmt"],
+      "patterns": ["binfmt_misc", "/proc/sys/fs/binfmt_misc"]
+    },
+    "loop_dev": {
+      "source_paths": ["drivers/block/loop.c"],
+      "configs": ["BLK_DEV", "BLK_DEV_LOOP"],
+      "syzlang_resources": ["fd_loop"],
+      "patterns": ["/dev/loop(?:-control|[0-9]*)", "\\bLOOP_(?:SET_FD|CONFIGURE|CLR_FD|SET_STATUS64)\\b", "syz_mount_image"]
+    },
+    "nbd": {
+      "source_paths": ["drivers/block/nbd.c"],
+      "configs": ["BLK_DEV", "NET", "BLK_DEV_NBD"],
+      "syzlang_resources": ["fd_nbd"],
+      "patterns": ["/dev/nbd[0-9]*", "\\bNBD_DO_IT\\b", "\"nbd\""]
+    },
+    "ntfs3": {
+      "source_paths": ["fs/ntfs3/super.c"],
+      "configs": ["BLOCK", "NLS", "NTFS3_FS", "NTFS3_LZX_XPRESS", "NTFS3_FS_POSIX_ACL"],
+      "syzlang_resources": ["fs_ntfs3"],
+      "patterns": ["\"ntfs3\"", "\"ntfs\""]
+    },
+    "btrfs": {
+      "source_paths": ["fs/btrfs/super.c"],
+      "configs": ["BLOCK", "CRYPTO", "LIBCRC32C", "ZLIB_INFLATE", "ZLIB_DEFLATE", "LZO_COMPRESS", "LZO_DECOMPRESS", "ZSTD_COMPRESS", "ZSTD_DECOMPRESS", "RAID6_PQ", "XOR_BLOCKS", "BTRFS_FS", "BTRFS_FS_POSIX_ACL"],
+      "syzlang_resources": ["fs_btrfs"],
+      "patterns": ["\"btrfs\"", "\\bBTRFS_IOC_\\w+"]
+    },
+    "ext4": {
+      "source_paths": ["fs/ext4/super.c"],
+      "configs": ["BLOCK", "CRC16", "CRYPTO", "EXT4_FS", "EXT4_FS_POSIX_ACL", "EXT4_FS_SECURITY"],
+      "syzlang_resources": ["fs_ext4"],
+      "patterns": ["\"ext[234]\""]
+    },
+    "xfs": {
+      "source_paths": ["fs/xfs/xfs_super.c"],
+      "configs": ["BLOCK", "EXPORTFS", "LIBCRC32C", "XFS_FS", "XFS_QUOTA", "XFS_POSIX_ACL"],
+      "syzlang_resources": ["fs_xfs"],
+      "patterns": ["\"xfs\""]
+    },
+    "f2fs": {
+      "source_paths": ["fs/f2fs/super.c"],
+      "configs": ["BLOCK", "CRYPTO", "CRC32", "F2FS_FS", "F2FS_STAT_FS", "F2FS_FS_XATTR", "F2FS_FS_POSIX_ACL"],
+      "syzlang_resources": ["fs_f2fs"],
+      "patterns": ["\"f2fs\""]
+    },
+    "vfat": {
+      "source_paths": ["fs/fat/namei_vfat.c", "fs/fat/namei_msdos.c"],
+      "configs": ["BLOCK", "NLS", "NLS_CODEPAGE_437", "NLS_ISO8859_1", "FAT_FS", "MSDOS_FS", "VFAT_FS"],
+      "syzlang_resources": ["fs_vfat"],
+      "patterns": ["\"vfat\"", "\"msdos\"", "\"fat\""]
+    },
+    "overlayfs": {
+      "source_paths": ["fs/overlayfs/super.c"],
+      "configs": ["OVERLAY_FS"],
+      "syzlang_resources": ["fs_overlay"],
+      "patterns": ["\"overlay\"", "lowerdir=", "upperdir="]
+    },
+    "squashfs": {
+      "source_paths": ["fs/squashfs/super.c"],
+      "configs": ["BLOCK", "SQUASHFS", "SQUASHFS_ZLIB", "SQUASHFS_LZ4", "SQUASHFS_LZO", "SQUASHFS_XZ", "SQUASHFS_ZSTD"],
+      "syzlang_resources": ["fs_squashfs"],
+      "patterns": ["\"squashfs\""]
+    },
+    "tmpfs_shmem": {
+      "source_paths": ["mm/shmem.c"],
+      "configs": ["SHMEM", "TMPFS", "TMPFS_POSIX_ACL", "TMPFS_XATTR"],
+      "syzlang_resources": ["fs_tmpfs", "fd_memfd"],
+      "patterns": ["\"tmpfs\"", "\\b__NR_memfd_create\\b", "\\bmemfd_create\\b"]
+    },
+    "keyring": {
+      "source_paths": ["security/keys/keyctl.c"],
+      "configs": ["KEYS", "ENCRYPTED_KEYS", "USER_DECRYPTED_DATA", "KEY_DH_OPERATIONS"],
+      "syzlang_resources": ["key"],
+      "patterns": ["\\b__NR_(?:add_key|request_key|keyctl)\\b", "\\bKEYCTL_\\w+"]
+    },
+    "crypto_alg": {
+      "source_paths": ["crypto/af_alg.c"],
+      "configs": ["NET", "CRYPTO", "CRYPTO_USER_API", "CRYPTO_USER_API_HASH", "CRYPTO_USER_API_SKCIPHER", "CRYPTO_USER_API_RNG", "CRYPTO_USER_API_AEAD"],
+      "syzlang_resources": ["sock_alg"],
+      "patterns": ["\\bAF_ALG\\b", "\\bPF_ALG\\b", "salg_type"]
+    },
+    "perf_event": {
+      "source_paths": ["kernel/events/core.c"],
+      "configs": ["PERF_EVENTS"],
+      "syzlang_resources": ["fd_perf"],
+      "patterns": ["\\b__NR_perf_event_open\\b", "\\bperf_event_open\\b"]
+    },
+    "kvm_dev": {
+      "source_paths": ["virt/kvm/kvm_main.c"],
+      "configs": ["VIRTUALIZATION", "KVM", "KVM_INTEL", "KVM_AMD"],
+      "syzlang_resources": ["fd_kvm", "fd_kvm_vm", "fd_kvm_vcpu"],
+      "patterns": ["/dev/kvm", "\\bKVM_CREATE_VM\\b", "\\bKVM_CREATE_VCPU\\b"]
+    },
+    "alsa_sound": {
+      "source_paths": ["sound/core/sound.c", "sound/drivers/dummy.c", "sound/core/seq/seq.c"],
+      "configs": ["SOUND", "SND", "SND_TIMER", "SND_PCM", "SND_RAWMIDI", "SND_SEQUENCER", "SND_HRTIMER", "SND_DRIVERS", "SND_DUMMY"],
+      "syzlang_resources": ["fd_snd_seq", "fd_snd_timer", "fd_snd_pcm", "fd_snd_control"],
+      "patterns": ["/dev/snd/", "\\bSNDRV_\\w+"]
+    },
+    "drm_vkms": {
+      "source_paths": ["drivers/gpu/drm/drm_drv.c", "drivers/gpu/drm/vkms/vkms_drv.c"],
+      "configs": ["DRM", "DRM_KMS_HELPER", "DRM_VKMS"],
+      "syzlang_resources": ["fd_dri"],
+      "patterns": ["/dev/dri/card[0-9]*", "\\bDRM_IOCTL_\\w+"]
+    },
+    "pty_tty": {
+      "source_paths": ["drivers/tty/pty.c", "drivers/tty/n_tty.c", "drivers/tty/n_gsm.c"],
+      "configs": ["TTY", "UNIX98_PTYS", "LDISC_AUTOLOAD", "N_GSM", "N_HDLC"],
+      "syzlang_resources": ["fd_tty", "fd_ptmx"],
+      "patterns": ["/dev/ptmx", "\\bTIOCSETD\\b", "\\bGSMIOC_\\w+"]
+    },
+    "devlink": {
+      "source_paths": ["net/devlink/core.c", "drivers/net/netdevsim/dev.c"],
+      "configs": ["NET", "INET", "NETDEVICES", "NET_DEVLINK", "NETDEVSIM"],
+      "syzlang_resources": ["sock_nl_generic"],
+      "patterns": ["\"devlink\"", "netdevsim", "/sys/bus/netdevsim"]
+    }
+  }
+}
