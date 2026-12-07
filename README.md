@@ -359,19 +359,15 @@ BUG=03d7b43290037d1f87ca DISTRO=ubuntu \
 
 <a id="citation"></a>
 
-## 📝 Citation
+## 🔗 Citation
 
-If you find DriftKaller useful in your research, please consider citing our paper:
+If you find DriftKaller useful in your research or work, please consider citing it:
 
 ```bibtex
-@article{hu2026driftkaller,
-  title         = {DriftKaller: Drift-Aware PoC Migration to Downstream Linux Kernels},
-  author        = {Hu, Kun and Yang, Nan and Cao, Yiheng and Hu, Xin and Yang, Fuhui and Chen, Bihuan and Wu, Susheng and Lu, You and Chen, Qicai and Huang, Yiheng and Zhou, Zhuotong and Zhao, Wenyun},
-  journal       = {arXiv preprint arXiv:2612.07666},
-  year          = {2026},
-  eprint        = {2612.07666},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.SE},
-  url           = {https://arxiv.org/abs/2612.07666}
+@article{Kun2026DriftKaller,
+  title={DriftKaller: Drift-Aware PoC Migration to Downstream Linux Kernels},
+  author={Kun Hu and Nan Yang and Yiheng Cao and Xin Hu and Fuhui Yang and Bihuan Chen and Susheng Wu and You Lu and Qicai Chen and Yiheng Huang and Zhuotong Zhou and Wenyun Zhao},
+  journal={arXiv preprint arXiv:2612.07666},
+  year={2026}
 }
 ```
